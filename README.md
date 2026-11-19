@@ -11,9 +11,9 @@ level of 8-bit attention.
 
 > Status: pre-release. Interfaces and numbers may change.
 
-![LongLive-2.0-5B at 31 s: baseline, 8-bit, ZenAttention, naive 4-bit, LongLive 2.0 NVFP4 cache](assets/longlive2_5b_reading_31s.jpg)
+![LongLive-2.0-5B around 30 s: baseline, 8-bit, ZenAttention, naive 4-bit, LongLive 2.0 NVFP4 cache](assets/longlive2_5b_reading.gif)
 
-*LongLive-2.0-5B, 704x1280, 31 s into the rollout. Same prompt and seed; only the self-attention
+*LongLive-2.0-5B, 704x1280, seconds 28 to 34 of the rollout. Same prompt and seed; only the self-attention
 kernel on cached history differs. Top: bf16 baseline, SageAttention2++ (8-bit), ZenAttention.
 Bottom: SageAttention3 (naive 4-bit), LongLive 2.0's own NVFP4 KV cache, the baseline rerun with
 a small perturbation.*
@@ -37,7 +37,7 @@ a small perturbation.*
 | `zen_attention/reference.py` | Readable PyTorch reference of the operator (slow; for study and for checking outputs) |
 | `integrations/` | Glue code for Self-Forcing and LongLive |
 | `examples/` | Install check and micro-benchmark |
-| `assets/` | Side-by-side videos and stills used below |
+| `assets/` | Side-by-side clips, full videos and stills used below |
 
 The CUDA kernel is distributed as a prebuilt binary. Its source code is not part of this
 repository. The reference implementation defines the operator completely and can be used to
@@ -107,7 +107,11 @@ detail in the first 30 seconds.
 LongLive keeps the first chunk permanently ("sink") plus the most recent chunks. The kernel
 supports this layout without changes.
 
-![LongLive-1.3B at 30 s](assets/longlive_1.3b_reading_30s.jpg)
+![LongLive-1.3B around 30 s](assets/longlive_1.3b_reading.gif)
+
+*Seconds 27 to 33. Top: bf16 baseline, SageAttention2++ (8-bit). Bottom: ZenAttention, SageAttention3 (naive 4-bit).*
+
+![LongLive-1.3B, second prompt](assets/longlive_1.3b_goldrush.gif)
 
 Change relative to the baseline over the last 30 seconds (%):
 
@@ -130,7 +134,7 @@ Self-attention time of the one-minute rollout:
 | SageAttention3 | 17.4 | 0.87x |
 | ZenAttention (earlier kernel build) | 12.6 | 1.18x |
 
-Videos: [reading on a cloud](assets/longlive_1.3b_reading.mp4),
+Full one-minute videos: [reading on a cloud](assets/longlive_1.3b_reading.mp4),
 [gold-rush town](assets/longlive_1.3b_goldrush.mp4).
 
 ### LongLive-2.0-5B (704x1280, 32-frame window)
@@ -164,7 +168,9 @@ Self-attention time of a 128-second rollout (768 latent frames, 14,400 calls):
 | SageAttention3 | 68.1 | 1.08x |
 | ZenAttention (earlier kernel build) | 64.0 | 1.14x |
 
-Videos (first 64 s): [reading on a cloud](assets/longlive2_5b_reading.mp4),
+![LongLive-2.0-5B, second prompt](assets/longlive2_5b_goldrush.gif)
+
+Full videos (first 64 s): [reading on a cloud](assets/longlive2_5b_reading.mp4),
 [gold-rush town](assets/longlive2_5b_goldrush.mp4).
 
 Notes on this comparison:
