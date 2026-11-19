@@ -1,0 +1,9 @@
+zen-attention
+
+This product includes software developed by the SageAttention authors
+(https://github.com/thu-ml/SageAttention), licensed under the Apache License, Version 2.0.
+The prebuilt kernel binary follows the NVFP4 tensor-core usage of the SageAttention3
+Blackwell kernel and the query-mean term of SageAttention2; all other parts are new work.
+
+A copy of the Apache License, Version 2.0 is available at
+http://www.apache.org/licenses/LICENSE-2.0
