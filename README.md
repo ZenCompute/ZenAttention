@@ -28,18 +28,19 @@ compiled kernels, each pair measured in the same run):
   <img src="assets/fig_speedup_light.svg" alt="ZenAttention self-attention speed relative to SageAttention2++: 1.49x on Self-Forcing, 1.48x on Causal-Forcing, 1.42x on Context-Forcing, 1.50x on CausVid, 1.35x on LongLive-1.3B, 1.24x on LongLive-2.0-5B, 1.09x on Krea Realtime 14B" width="920">
 </picture>
 
-Whole denoising network with the model's own (upstream) pipeline, only the attention swapped, Self-Forcing:
+Whole denoising network with the model's own (upstream) pipeline, only the attention swapped, on Self-Forcing and LongLive-1.3B:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fig_e2e_dark.svg">
-  <img src="assets/fig_e2e_light.svg" alt="End-to-end denoising time on Self-Forcing: at one minute bf16 98.8 s, SageAttention2++ 63.0 s, ZenAttention 52.2 s (1.21x faster than 8-bit, 1.89x faster than bf16)" width="920">
+  <img src="assets/fig_e2e_light.svg" alt="End-to-end denoising time. Self-Forcing at one minute: bf16 98.8 s, SageAttention2++ 63.0 s, ZenAttention 52.2 s (1.21x faster than 8-bit, 1.89x faster than bf16). LongLive-1.3B at one minute: bf16 87.8 s, SageAttention2++ 69.3 s, ZenAttention 60.7 s (1.14x, 1.45x)" width="920">
 </picture>
 
 The end-to-end gain over 8-bit attention grows with video length (1.10x, 1.18x, 1.21x) because the cache
 fills up and attention takes a larger share of the time. Of the 10.8 s saved at one minute, about 8.8 s
 come from the kernel and 2 to 3 s from replacing the pipeline's own cache handling (it copies and shifts
 the whole bf16 cache when the window is full). Including VAE decoding, the gain is 1.06x, 1.10x and
-1.12x over 8-bit and 1.30x, 1.45x and 1.52x over bf16.
+1.12x over 8-bit and 1.30x, 1.45x and 1.52x over bf16. On LongLive-1.3B, whose attention takes a
+smaller share of the time, the one-minute gain is 1.14x over 8-bit and 1.45x over bf16.
 
 Self-attention time by kernel on the three main models:
 
@@ -203,7 +204,15 @@ SageAttention3 (naive 4-bit).*
 ![LongLive-1.3B, second prompt](assets/longlive_1.3b_goldrush.gif)
 
 - **Speed.** 10.8 s of self-attention per one-minute video against 14.6 s for SageAttention2++
-  (1.35x) and 33.7 s for bf16.
+  (1.35x) and 33.7 s for bf16. Whole denoising network with LongLive's own inference script (one
+  prompt, median of 5 timed runs after a warm-up): 60.7 s against 69.3 s for SageAttention2++
+  (1.14x) and 87.8 s for bf16 (1.45x). Part of the gap to SageAttention2++ is the copy of the bf16
+  cache that the upstream forward makes at every call, which the integration does not need.
+- **Peak memory.** With `install(pipeline.generator.model, pipeline)`, peak memory allocated through
+  PyTorch during denoising is 16.40 GiB against 18.63 GiB for bf16 and 18.71 GiB for
+  SageAttention2++, and 20.14 GiB against 21.54 GiB including VAE decoding. The upstream script
+  decodes all 957 frames at once, which does not fit in 32 GB for any kernel at one minute; these
+  runs decode frame by frame (pixels bit-identical to the upstream decode on 24 frames).
 - **Quality.** No prompt meets the gap criterion; the largest deviation is 1.8 points.
   ZenAttention is nevertheless about 0.3 points below 8-bit attention in detail, consistently
   enough to be resolved on this model, whose baseline is very stable. The difference is not
