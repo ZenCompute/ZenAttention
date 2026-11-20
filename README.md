@@ -144,11 +144,17 @@ first seconds, which VBench does not register.
 - **Known failure case.** The results above are for rollouts whose first chunk comes from bf16
   attention, the normal way to run the model. Starting one of the held-out prompts from an fp32
   first chunk instead, ZenAttention loses about 6 points of detail once the window starts to
-  slide in two rollouts out of three; SageAttention2++ never does. Three other prompts tested
-  the same way show no gap, and in a scan of 12 further prompts run the normal way no prompt is
-  affected. Letting the 8-bit tier cover the whole newest chunk instead of its last frame
-  (a constructor argument, no other change) reduces the failure to 3 rollouts in 21, at 3.6% more
-  time per call and a 12.6% larger cache.
+  slide in two rollouts out of three (51 of 74); SageAttention2++ never does (0 of 8). A scan of
+  24 further prompts, two rollouts each, finds the same kind of drop in about 8% of rollouts with
+  either kind of first chunk (1 and 2 prompts of 24 affected under a rule fixed in advance),
+  against 2 to 4% for SageAttention2++ and for the baseline rerun. So the effect is real and
+  uncommon. In the same scan a few ZenAttention rollouts end with clearly more detail than the
+  baseline (up to +27%), which 8-bit attention shows less often; what these look like is being
+  checked.
+- **Optional robust layout.** Letting the 8-bit tier cover the whole newest chunk instead of its
+  last frame (a constructor argument, no other change) removes most drops on the failing prompt
+  (3 of 21 rollouts) at 3.6% more time per call and a 12.6% larger cache. It does not lower the
+  rate in the 24-prompt scan, so it is not the default.
 
 ### LongLive-1.3B (one minute, 8 held-out prompts, 2 runs per kernel)
 
