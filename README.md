@@ -157,12 +157,10 @@ first seconds, which VBench does not register.
   1.40 ms against 2.12 ms. Whole denoising network with the upstream pipeline: 52.2 s against
   63.0 s (1.21x) and 98.8 s for bf16 (1.89x).
 - **Peak memory, whole pipeline.** With `install(pipeline.generator.model, pipeline)` the upstream
-  pipeline does not allocate its bf16 key/value cache (5.62 GiB), which the kernel does not read.
-  Peak memory allocated through PyTorch, against bf16: 9.70 GiB against 12.71 GiB at 18 latent
-  frames, 9.97 against 12.97 at 45 (both with VAE decoding) and 7.67 against 10.67 at 240 (without).
-  The kernel no longer makes the CUDA driver reserve extra per-thread stack (an earlier build cost
-  3.3 GiB of device memory outside PyTorch at its first call; device memory in use after the first
-  call is now 0.97 GiB against 4.36 GiB). A whole-device peak comparison with this build is pending.
+  pipeline does not allocate its bf16 key/value cache, which the kernel does not read. Peak device
+  memory (nvidia-smi) at 18 / 45 / 240 latent frames, VAE decoding at 18 and 45: 14.00 / 16.29 /
+  8.96 GiB against 17.02 / 19.32 / 11.98 for bf16 and 17.03 / 19.35 / 12.14 for SageAttention2++,
+  about 3 GiB less. Through PyTorch: 9.70 / 9.97 / 7.67 GiB against 12.71 / 12.97 / 10.67 for both.
 - **Memory.** 5.62 GiB (bf16), 2.83 GiB (8-bit persistent cache), 1.94 GiB (ZenAttention).
 - **Quality.** VBench: no dimension differs from the baseline or from 8-bit attention on 40
   prompts at 11 seconds. At one minute (8 prompts) the only dimension that differs is imaging
