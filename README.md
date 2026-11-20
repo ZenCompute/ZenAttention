@@ -169,9 +169,12 @@ For each attention call, the current chunk reads the cached history:
    small 4-bit attention weights, and a per-channel gain on the values. The normaliser is
    computed from the rounded weights, so each output row is a proper weighted mean.
 
-Why the newest frame needs 8 bits: Wan-family streaming models contain a head that copies the
-same position of the previous frame almost one-to-one. The 4-bit score error on that head is as
-large as its score margin, and this random error cannot be removed analytically.
+Why the newest frame needs 8 bits: Wan 2.1 contains a head that copies the same position of the
+previous frame almost one-to-one (it is already present in the bidirectional model). The 4-bit
+score error on that head is as large as its score margin, and this random error cannot be removed
+analytically. On Self-Forcing this one head accounts for the loss of detail in the first frame of
+each chunk; on LongLive, whose first-frame queries rely far less on the cached previous frame, the
+8-bit newest frame makes no measurable difference and the bias corrections do the work.
 
 Each ingredient has precedents in the quantisation and LLM KV-cache literature; see
 `docs/related_work.md` for attribution.
