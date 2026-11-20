@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -8 944 904" width="944" height="904" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Self-attention time on four more models">
+<rect x="0" y="2" width="12" height="12" rx="2" fill="#8c959f"/>
+<text x="18" y="13" font-size="12.5" fill="#59636e">16-bit baseline</text>
+<rect x="148.0" y="2" width="12" height="12" rx="2" fill="#2a78d6"/>
+<text x="166.0" y="13" font-size="12.5" fill="#59636e">8-bit attention</text>
+<rect x="296.0" y="2" width="12" height="12" rx="2" fill="#eb6834"/>
+<text x="314.0" y="13" font-size="12.5" fill="#59636e">other 4-bit approach</text>
+<rect x="480.0" y="2" width="12" height="12" rx="2" fill="#1baf7a"/>
+<text x="498.0" y="13" font-size="12.5" fill="#59636e">ZenAttention</text>
+<text x="0" y="54" font-size="14" font-weight="600" fill="#1f2328">Causal-Forcing — one-minute rollout, 2 prompts</text>
+<line x1="300.0" y1="66" x2="300.0" y2="188" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="203" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<line x1="426.7" y1="66" x2="426.7" y2="188" stroke="#d1d9e0" stroke-width="1"/>
+<text x="426.7" y="203" font-size="11.5" fill="#59636e" text-anchor="middle">20</text>
+<line x1="553.3" y1="66" x2="553.3" y2="188" stroke="#d1d9e0" stroke-width="1"/>
+<text x="553.3" y="203" font-size="11.5" fill="#59636e" text-anchor="middle">40</text>
+<line x1="680.0" y1="66" x2="680.0" y2="188" stroke="#d1d9e0" stroke-width="1"/>
+<text x="680.0" y="203" font-size="11.5" fill="#59636e" text-anchor="middle">60</text>
+<text x="288" y="87.0" font-size="13" fill="#1f2328" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 74.0 h360.1 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-360.1 z" fill="#8c959f"/>
+<text x="672.1" y="87.0" font-size="12.5" fill="#1f2328">57.5 s  ·  0.42×</text>
+<text x="288" y="117.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
+<path d="M300.0 104.0 h175.6 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-175.6 z" fill="#eb6834"/>
+<text x="487.6" y="117.0" font-size="12.5" fill="#1f2328">28.4 s  ·  0.86×</text>
+<text x="288" y="147.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M300.0 134.0 h150.7 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-150.7 z" fill="#2a78d6"/>
+<text x="462.7" y="147.0" font-size="12.5" fill="#1f2328">24.4 s  ·  1.00×</text>
+<text x="288" y="177.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M300.0 164.0 h100.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-100.4 z" fill="#1baf7a"/>
+<text x="412.4" y="177.0" font-size="12.5" fill="#1f2328" font-weight="600">16.5 s  ·  1.48×</text>
+<text x="490.0" y="220" font-size="12" fill="#59636e" text-anchor="middle">self-attention time, seconds</text>
+<text x="0" y="268" font-size="14" font-weight="600" fill="#1f2328">Context-Forcing — one-minute rollout, 2 prompts</text>
+<line x1="300.0" y1="280" x2="300.0" y2="402" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="417" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<line x1="426.7" y1="280" x2="426.7" y2="402" stroke="#d1d9e0" stroke-width="1"/>
+<text x="426.7" y="417" font-size="11.5" fill="#59636e" text-anchor="middle">20</text>
+<line x1="553.3" y1="280" x2="553.3" y2="402" stroke="#d1d9e0" stroke-width="1"/>
+<text x="553.3" y="417" font-size="11.5" fill="#59636e" text-anchor="middle">40</text>
+<line x1="680.0" y1="280" x2="680.0" y2="402" stroke="#d1d9e0" stroke-width="1"/>
+<text x="680.0" y="417" font-size="11.5" fill="#59636e" text-anchor="middle">60</text>
+<text x="288" y="301.0" font-size="13" fill="#1f2328" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 288.0 h360.1 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-360.1 z" fill="#8c959f"/>
+<text x="672.1" y="301.0" font-size="12.5" fill="#1f2328">57.5 s  ·  0.42×</text>
+<text x="288" y="331.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
+<path d="M300.0 318.0 h175.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-175.4 z" fill="#eb6834"/>
+<text x="487.4" y="331.0" font-size="12.5" fill="#1f2328">28.3 s  ·  0.85×</text>
+<text x="288" y="361.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M300.0 348.0 h149.1 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-149.1 z" fill="#2a78d6"/>
+<text x="461.1" y="361.0" font-size="12.5" fill="#1f2328">24.2 s  ·  1.00×</text>
+<text x="288" y="391.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M300.0 378.0 h103.7 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-103.7 z" fill="#1baf7a"/>
+<text x="415.7" y="391.0" font-size="12.5" fill="#1f2328" font-weight="600">17.0 s  ·  1.42×</text>
+<text x="490.0" y="434" font-size="12" fill="#59636e" text-anchor="middle">self-attention time, seconds</text>
+<text x="0" y="482" font-size="14" font-weight="600" fill="#1f2328">CausVid — native 5-second rollout, 8 prompts</text>
+<line x1="300.0" y1="494" x2="300.0" y2="616" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="631" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<line x1="426.7" y1="494" x2="426.7" y2="616" stroke="#d1d9e0" stroke-width="1"/>
+<text x="426.7" y="631" font-size="11.5" fill="#59636e" text-anchor="middle">1</text>
+<line x1="553.3" y1="494" x2="553.3" y2="616" stroke="#d1d9e0" stroke-width="1"/>
+<text x="553.3" y="631" font-size="11.5" fill="#59636e" text-anchor="middle">2</text>
+<line x1="680.0" y1="494" x2="680.0" y2="616" stroke="#d1d9e0" stroke-width="1"/>
+<text x="680.0" y="631" font-size="11.5" fill="#59636e" text-anchor="middle">3</text>
+<text x="288" y="515.0" font-size="13" fill="#1f2328" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 502.0 h303.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-303.8 z" fill="#8c959f"/>
+<text x="615.8" y="515.0" font-size="12.5" fill="#1f2328">2.43 s  ·  0.51×</text>
+<text x="288" y="545.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
+<path d="M300.0 532.0 h196.0 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-196.0 z" fill="#eb6834"/>
+<text x="508.0" y="545.0" font-size="12.5" fill="#1f2328">1.58 s  ·  0.79×</text>
+<text x="288" y="575.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M300.0 562.0 h154.2 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-154.2 z" fill="#2a78d6"/>
+<text x="466.2" y="575.0" font-size="12.5" fill="#1f2328">1.25 s  ·  1.00×</text>
+<text x="288" y="605.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M300.0 592.0 h101.5 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-101.5 z" fill="#1baf7a"/>
+<text x="413.5" y="605.0" font-size="12.5" fill="#1f2328" font-weight="600">0.83 s  ·  1.50×</text>
+<text x="490.0" y="648" font-size="12" fill="#59636e" text-anchor="middle">self-attention time, seconds</text>
+<text x="0" y="696" font-size="14" font-weight="600" fill="#1f2328">Krea Realtime 14B — 6-second rollout on one RTX 5090 (weights block-swapped), 1 prompt</text>
+<line x1="300.0" y1="708" x2="300.0" y2="830" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="845" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<line x1="395.0" y1="708" x2="395.0" y2="830" stroke="#d1d9e0" stroke-width="1"/>
+<text x="395.0" y="845" font-size="11.5" fill="#59636e" text-anchor="middle">2</text>
+<line x1="490.0" y1="708" x2="490.0" y2="830" stroke="#d1d9e0" stroke-width="1"/>
+<text x="490.0" y="845" font-size="11.5" fill="#59636e" text-anchor="middle">4</text>
+<line x1="585.0" y1="708" x2="585.0" y2="830" stroke="#d1d9e0" stroke-width="1"/>
+<text x="585.0" y="845" font-size="11.5" fill="#59636e" text-anchor="middle">6</text>
+<line x1="680.0" y1="708" x2="680.0" y2="830" stroke="#d1d9e0" stroke-width="1"/>
+<text x="680.0" y="845" font-size="11.5" fill="#59636e" text-anchor="middle">8</text>
+<text x="288" y="729.0" font-size="13" fill="#1f2328" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 716.0 h331.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-331.8 z" fill="#8c959f"/>
+<text x="643.8" y="729.0" font-size="12.5" fill="#1f2328">7.07 s  ·  0.45×</text>
+<text x="288" y="759.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
+<path d="M300.0 746.0 h188.9 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-188.9 z" fill="#eb6834"/>
+<text x="500.9" y="759.0" font-size="12.5" fill="#1f2328">4.06 s  ·  0.78×</text>
+<text x="288" y="789.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M300.0 776.0 h146.1 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-146.1 z" fill="#2a78d6"/>
+<text x="458.1" y="789.0" font-size="12.5" fill="#1f2328">3.16 s  ·  1.00×</text>
+<text x="288" y="819.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M300.0 806.0 h133.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-133.8 z" fill="#1baf7a"/>
+<text x="445.8" y="819.0" font-size="12.5" fill="#1f2328" font-weight="600">2.90 s  ·  1.09×</text>
+<text x="490.0" y="862" font-size="12" fill="#59636e" text-anchor="middle">self-attention time, seconds</text>
+</svg>

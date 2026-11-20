@@ -20,26 +20,38 @@ baseline rerun with a small perturbation.*
 
 ## At a glance
 
-Self-attention time on three streaming models (one RTX 5090, compiled kernels):
+Speed of the attention kernel against 8-bit attention, on seven streaming models (one RTX 5090,
+compiled kernels, each pair measured in the same run):
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_speedup_dark.svg">
+  <img src="assets/fig_speedup_light.svg" alt="ZenAttention self-attention speed relative to SageAttention2++: 1.49x on Self-Forcing, 1.48x on Causal-Forcing, 1.42x on Context-Forcing, 1.50x on CausVid, 1.35x on LongLive-1.3B, 1.24x on LongLive-2.0-5B, 1.09x on Krea Realtime 14B" width="920">
+</picture>
+
+Self-attention time by kernel on the three main models:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fig_speed_dark.svg">
-  <img src="assets/fig_speed_light.svg" alt="Self-attention time on Self-Forcing, LongLive-1.3B and LongLive-2.0-5B for bf16 FlashAttention, SageAttention2++, SageAttention3, an 8-bit persistent cache, the LongLive 2.0 NVFP4 KV cache and ZenAttention" width="880">
+  <img src="assets/fig_speed_light.svg" alt="Self-attention time on Self-Forcing, LongLive-1.3B and LongLive-2.0-5B for bf16 FlashAttention, SageAttention2++, SageAttention3, an 8-bit persistent cache, the LongLive 2.0 NVFP4 KV cache and ZenAttention" width="920">
 </picture>
 
-Size of the key/value cache:
+Cache size and peak GPU memory:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fig_memory_dark.svg">
-  <img src="assets/fig_memory_light.svg" alt="KV-cache size on Self-Forcing and LongLive-2.0-5B for a bf16 cache, an 8-bit persistent cache, the LongLive 2.0 NVFP4 KV cache and ZenAttention" width="880">
+  <img src="assets/fig_memory_light.svg" alt="KV-cache size on Self-Forcing and LongLive-2.0-5B, and measured peak GPU memory on LongLive-2.0-5B" width="920">
 </picture>
 
-Picture quality, as the change of fine detail in the latents relative to the bf16 baseline:
+Picture quality with a standard benchmark (VBench dimensions that apply to arbitrary videos):
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_quality_dark.svg">
-  <img src="assets/fig_quality_light.svg" alt="Change of latent detail relative to the bf16 baseline on LongLive-1.3B and LongLive-2.0-5B" width="880">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_vbench_dark.svg">
+  <img src="assets/fig_vbench_light.svg" alt="VBench scores relative to the bf16 baseline for SageAttention2++, ZenAttention and SageAttention3 on Self-Forcing, 24 prompts at 11 seconds and 4 prompts at one minute" width="920">
 </picture>
+
+Under a rule fixed before the runs, ZenAttention cannot be told apart from 8-bit attention or
+from the baseline on any of these dimensions at 11 seconds (24 prompts). SageAttention3 is lower
+on every prompt.
 
 ## Where existing options fall short
 
@@ -48,8 +60,8 @@ Picture quality, as the change of fine detail in the latents relative to the bf1
 | SageAttention2++ (8-bit attention) | bf16 | re-quantise the whole window | no | yes | same as baseline |
 | 8-bit persistent cache (LightX2V) | 8-bit, written once | none | yes | yes | same as baseline |
 | SageAttention3 (4-bit attention) | bf16 | re-quantise the whole window | no | about the same as 8-bit | collapses |
-| LongLive 2.0 NVFP4 KV cache | 4-bit, written once | de-quantise the whole cache | yes | no | about 2 points low |
-| **ZenAttention** | 4-bit, written once | none | yes | yes, fastest | within 1 point of 8-bit |
+| LongLive 2.0 NVFP4 KV cache | 4-bit, written once | de-quantise the whole cache | yes | no | 1 to 2 points low |
+| **ZenAttention** | 4-bit, written once | none | yes | yes, fastest | within about 1 point of 8-bit |
 
 ## Head to head with LongLive 2.0
 
@@ -63,16 +75,21 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fig_longlive2_dark.svg">
-  <img src="assets/fig_longlive2_light.svg" alt="ZenAttention against the LongLive 2.0 NVFP4 KV cache: self-attention time 64.0 s against 162.5 s, detail change -0.39% against -2.04%, cache size about 3.2 GiB against 2.72 GiB" width="880">
+  <img src="assets/fig_longlive2_light.svg" alt="ZenAttention against the LongLive 2.0 NVFP4 KV cache: self-attention time 55.6 s against 160.5 s, whole rollout with 4-bit linear layers 36.3 s against 63.7 s, detail change -1.1% against -2.2%, cache size 2.42 GiB against 2.72 GiB" width="920">
 </picture>
 
-- **Time.** The LongLive 2.0 cache leaves attention time where bf16 is (162.5 s against 163.0 s
-  for a 128-second video). ZenAttention takes 64.0 s.
-- **Quality.** On four prompts the LongLive 2.0 cache is 2.0 points below the baseline in
-  detail, negative on all four. ZenAttention is 0.4 points below, with mixed sign.
-- **Memory.** Both cut the bf16 cache by about three times. The LongLive 2.0 cache is slightly
-  smaller (2.72 GiB against about 3.2 GiB) because ZenAttention also keeps an 8-bit record of
-  the newest frame.
+- **Attention time.** The LongLive 2.0 cache leaves attention time where bf16 is: with its
+  compiled quantiser, quantising and de-quantising add under 1%. ZenAttention takes 55.6 s where
+  bf16 takes 159.4 s for a 128-second video.
+- **The whole model in 4 bits.** LongLive 2.0 also ships 4-bit linear layers (W4A4). With those
+  weights attention becomes 62% of the denoising time, so the attention kernel decides the total:
+  63.7 s as shipped, 36.3 s with the same weights and ZenAttention (one prompt, three runs).
+- **Quality.** Over six prompts the LongLive 2.0 cache is 2.2 points below the baseline in detail
+  and ZenAttention 1.1 points below. On three of the six they are level; the baseline's own
+  run-to-run spread on these prompts is 0.3 to 1 point.
+- **Memory.** Keeping only the 4-bit records, ZenAttention's cache is 2.42 GiB against 2.72 GiB
+  for the LongLive 2.0 cache and 9.67 GiB in bf16; measured peak GPU memory drops from 22.4 GB
+  to 18.6 GB.
 
 ![LongLive-2.0-5B, second prompt](assets/longlive2_5b_goldrush.gif)
 
@@ -81,29 +98,33 @@ Full videos (first 64 s): [reading on a cloud](assets/longlive2_5b_reading.mp4),
 
 How to read this comparison:
 
-- The LongLive 2.0 cache was run with its reference quantiser. Its compiled quantiser backend
-  was not built for these measurements, so the time it spends quantising and de-quantising is
-  not included for either side of the time panel; its attention runs on bf16 data either way.
-- The quality panel has one run per kernel on four prompts. On one of them ZenAttention is 3.0
-  points low. At the full 128 seconds the baseline's own run-to-run spread reaches 3 to 6 points
-  and neither method can be told apart from the baseline.
-- Cache sizes are bytes of the stored cache. Peak GPU memory of a deployment that keeps only the
-  4-bit records has not been measured yet.
-- The ZenAttention time is from an earlier kernel build with identical outputs; the current
-  build is 1.2x faster per call on Self-Forcing.
-- A run that combines LongLive 2.0's 4-bit linear layers (W4A4) with ZenAttention, so that the
-  whole model is on a 4-bit path, is in progress.
+- The quality numbers have one to three runs per kernel per prompt. At the full 128 seconds the
+  baseline's own spread reaches 3 to 6 points and neither method can be told apart from it.
+- The LongLive 2.0 bar in the time panel is the bf16 time of the same run scaled by the ratio
+  measured with its compiled quantiser in a shorter run.
+- Whether LongLive 2.0's 4-bit linear layers execute as native 4-bit matrix products on this GPU
+  or as a numerical emulation has not been established here; the differences between attention
+  kernels do not depend on it, the absolute seconds may.
+- LongLive-2.0-5B needs 7040 queries per call; it was measured with a wider build of the kernel
+  than the binary in this repository (see *Requirements*).
 
 ## Results by model
 
 All measurements on one RTX 5090 with compiled kernels (no emulation). The first chunk of every
 rollout goes through the baseline kernel; all later chunks use the kernel under test.
 
-Quality is the change, in percent, of latent statistics relative to the bf16 baseline. *Detail*
-is the norm of a 3-frame latent chunk minus its 3x3 box mean; a negative value means the picture
-is losing fine structure. The baseline's own spread is half the difference between two baseline
-runs that differ by a 0.17% perturbation; a kernel inside that spread cannot be distinguished
-from the baseline.
+Besides VBench, quality is reported as the change, in percent, of latent statistics relative to
+the bf16 baseline. *Detail* is the norm of a 3-frame latent chunk minus its 3x3 box mean; a
+negative value means the picture is losing fine structure. The baseline's own spread is half the
+difference between two baseline runs that differ by a 0.17% perturbation; a kernel inside that
+spread cannot be distinguished from the baseline. These statistics resolve smaller differences
+than VBench does: every low-bit kernel, 8-bit included, shrinks detail by 0.2 to 0.3% in the
+first seconds, which VBench does not register.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_quality_dark.svg">
+  <img src="assets/fig_quality_light.svg" alt="Change of latent detail relative to the bf16 baseline on LongLive-1.3B, CausVid and LongLive-2.0-5B" width="920">
+</picture>
 
 ### Self-Forcing (Wan 2.1 1.3B, 480x832)
 
@@ -111,15 +132,21 @@ from the baseline.
   (1.49x) and 22.9 s for the 8-bit persistent cache (1.34x). One call with 18 frames of history:
   1.40 ms against 2.12 ms.
 - **Memory.** 5.62 GiB (bf16), 2.83 GiB (8-bit persistent cache), 1.94 GiB (ZenAttention).
-- **Quality.** On 8 held-out prompts at 45 latent frames, no prompt shows a detail gap to 8-bit
-  attention under a criterion fixed before the runs (ZenAttention at least 3 points from the
-  baseline while SageAttention2++ stays within 2). Over one minute both stay inside the
-  baseline's own spread; SageAttention3 loses 11% to 31% of detail in the first 30 seconds.
-- **Known failure case.** The result above is for rollouts whose first chunk comes from bf16
-  attention, the protocol used throughout. Starting one of these prompts from an fp32 first chunk
-  instead, ZenAttention loses about 5.6 points of detail once the window starts to slide (9 runs;
-  the rollout either drops by about 6 points or stays within 1), where SageAttention2++ loses
-  0.9. Three other prompts tested the same way show no gap. The cause is under investigation.
+- **Quality.** VBench: no dimension differs from the baseline or from 8-bit attention on 24
+  prompts at 11 seconds. At one minute (4 prompts) the main dimensions stay within the baseline's
+  spread, with ZenAttention's imaging quality 1.7 points above the baseline. Latent statistics:
+  on 8 held-out prompts at 45 latent frames no prompt shows a detail gap to 8-bit attention under
+  a criterion fixed before the runs (ZenAttention at least 3 points from the baseline while
+  SageAttention2++ stays within 2). SageAttention3 loses 11% to 31% of detail in the first 30
+  seconds.
+- **Known failure case.** The results above are for rollouts whose first chunk comes from bf16
+  attention, the normal way to run the model. Starting one of the held-out prompts from an fp32
+  first chunk instead, ZenAttention loses about 6 points of detail once the window starts to
+  slide in two rollouts out of three; SageAttention2++ never does. Three other prompts tested
+  the same way show no gap, and in a scan of 12 further prompts run the normal way no prompt is
+  affected. Letting the 8-bit tier cover the whole newest chunk instead of its last frame
+  (a constructor argument, no other change) reduces the failure to 3 rollouts in 21, at 3.6% more
+  time per call and a 12.6% larger cache.
 
 ### LongLive-1.3B (one minute, 8 held-out prompts, 2 runs per kernel)
 
@@ -133,8 +160,8 @@ SageAttention3 (naive 4-bit).*
 
 ![LongLive-1.3B, second prompt](assets/longlive_1.3b_goldrush.gif)
 
-- **Speed.** 12.6 s of self-attention per one-minute video against 15.2 s for SageAttention2++
-  (1.20x, earlier kernel build) and 34.5 s for bf16.
+- **Speed.** 10.8 s of self-attention per one-minute video against 14.6 s for SageAttention2++
+  (1.35x) and 33.7 s for bf16.
 - **Quality.** No prompt meets the gap criterion; the largest deviation is 1.8 points.
   ZenAttention is nevertheless about 0.3 points below 8-bit attention in detail, consistently
   enough to be resolved on this model, whose baseline is very stable. The difference is not
@@ -146,15 +173,36 @@ Full one-minute videos: [reading on a cloud](assets/longlive_1.3b_reading.mp4),
 ### LongLive-2.0-5B
 
 See *Head to head with LongLive 2.0* above. Against the generic kernels on this model:
-SageAttention2++ 73.6 s and +0.4 points of detail, SageAttention3 68.1 s and -7.3 points,
-ZenAttention 64.0 s and -0.4 points.
+SageAttention2++ 68.8 s, SageAttention3 65.0 s with 10 points less detail, ZenAttention 55.6 s.
+
+### More streaming models
+
+The models LongLive 2.0 compares against that keep a key/value cache and use softmax attention,
+plus one 14B model. All are built on Wan 2.1 and run with the kernel unchanged.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_speed_more_dark.svg">
+  <img src="assets/fig_speed_more_light.svg" alt="Self-attention time on Causal-Forcing, Context-Forcing, CausVid and Krea Realtime 14B" width="920">
+</picture>
+
+- **CausVid** (8 prompts, native length): detail +0.0% for SageAttention2++, -0.4% for
+  ZenAttention, -9.4% for SageAttention3.
+- **Causal-Forcing, Context-Forcing** (one minute, 2 prompts each): no confirmed gap to 8-bit
+  attention. Both models are chaotic at this length (on Causal-Forcing two baseline runs differ
+  by more than 10 points in detail), so only SageAttention3's loss is resolved.
+- **Krea Realtime 14B**: runs on a 32 GB card only with part of the weights swapped in from host
+  memory. Its cache holds 3 frames, of which 2 are 4-bit, so there is little to gain: 1.09x in
+  attention, under 1% of the rollout. One prompt, one run per kernel.
+
+Not applicable: models without a key/value cache (bidirectional Wan, SkyReels-V2) or without
+softmax attention over one (SANA-Video, NOVA).
 
 ### Scope
 
-The method targets Wan-family models with a ring cache. On MAGI-1 (4.5B) it gives no advantage:
-the middle layers put 50% to 63% of the attention mass on frames that ZenAttention keeps in 4
-bits, the per-call error falls between 8-bit attention and SageAttention3, and the whole
-rollout is 1.8% faster.
+The method targets Wan-family models with a ring cache, and the gain grows with the length of
+the cache. On MAGI-1 (4.5B) it gives no advantage: the middle layers put 50% to 63% of the
+attention mass on frames that ZenAttention keeps in 4 bits, the per-call error falls between
+8-bit attention and SageAttention3, and the whole rollout is 1.8% faster.
 
 ## Method in brief
 
