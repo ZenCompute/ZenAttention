@@ -60,8 +60,8 @@ on every prompt.
 | SageAttention2++ (8-bit attention) | bf16 | re-quantise the whole window | no | yes | same as baseline |
 | 8-bit persistent cache (LightX2V) | 8-bit, written once | none | yes | yes | same as baseline |
 | SageAttention3 (4-bit attention) | bf16 | re-quantise the whole window | no | about the same as 8-bit | collapses |
-| LongLive 2.0 NVFP4 KV cache | 4-bit, written once | de-quantise the whole cache | yes | no | 1 to 2 points low |
-| **ZenAttention** | 4-bit, written once | none | yes | yes, fastest | within about 1 point of 8-bit |
+| LongLive 2.0 NVFP4 KV cache | 4-bit, written once | de-quantise the whole cache | yes | no, about 8% slower | about 2 points low |
+| **ZenAttention** | 4-bit, written once | none | yes | yes, fastest | close to 8-bit on 1.3B models; between 8-bit and the LongLive cache on 5B |
 
 ## Head to head with LongLive 2.0
 
@@ -75,7 +75,7 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fig_longlive2_dark.svg">
-  <img src="assets/fig_longlive2_light.svg" alt="ZenAttention against the LongLive 2.0 NVFP4 KV cache: self-attention path 27.3 s against 84.8 s, whole rollout with 4-bit linear layers 36.3 s against 63.7 s, detail change -1.1% against -2.2%, cache size 3.23 GiB against 2.72 GiB" width="920">
+  <img src="assets/fig_longlive2_light.svg" alt="ZenAttention against the LongLive 2.0 NVFP4 KV cache: self-attention path 27.3 s against 84.8 s, whole rollout with 4-bit linear layers 36.3 s against 63.7 s and 10.2 GB against 12.4 GB peak memory, detail change -0.8% against -1.9%, cache size 3.23 GiB against 2.72 GiB" width="920">
 </picture>
 
 - **Attention time.** The LongLive 2.0 cache does not make attention faster; it makes it slower.
@@ -85,16 +85,21 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
 - **The whole model in 4 bits.** LongLive 2.0 also ships 4-bit linear layers (W4A4), which run as
   native FP4 matrix products on this GPU. With those weights attention becomes 62% of the
   denoising time, so the attention kernel decides the total: 63.7 s as shipped, 36.3 s with the
-  same weights and ZenAttention. On two prompts with three runs each, the quality of the two is
-  not distinguishable from W4A4 with bf16 attention.
-- **Quality with bf16 weights.** Over six prompts the LongLive 2.0 cache is 2.2 points below the
-  baseline in detail (lower in 9 of 10 runs), ZenAttention 1.1 points and SageAttention2++ 0.6
-  points. The difference between ZenAttention and 8-bit attention is within the spread of the
-  prompts; on the three prompts with repeated runs ZenAttention and the LongLive cache are level.
+  same weights and ZenAttention, and peak GPU memory 12.4 GB as shipped against 10.2 GB with
+  ZenAttention keeping only its 4-bit records (one run). On four prompts with three runs each,
+  neither can be told apart in quality from W4A4 with bf16 attention.
+- **Quality with bf16 weights.** Over eight prompts the LongLive 2.0 cache is 1.9 points below the
+  baseline in detail (lower in 11 of 14 runs), ZenAttention 0.8 points below, SageAttention2++
+  0.2 points above. On the five prompts with repeated runs ZenAttention is 1.9 +- 0.6 points below
+  8-bit attention and level with the LongLive cache (0.4 +- 0.4), so on this model ZenAttention
+  does not match 8-bit attention as closely as on the 1.3B models. One noisy prompt dominates the
+  spread (two baseline runs differ by 10 points there); runs for the three prompts that have only
+  one are in progress.
 - **Memory.** Both cut the bf16 cache (9.67 GiB) by about three times: 2.72 GiB for the LongLive
   2.0 cache, 3.23 GiB for ZenAttention, which also keeps an 8-bit record of the newest frame.
-  Keeping only these records, measured peak GPU memory drops from 22.4 GB to 18.6 GB, and windows
-  of 48 and 64 frames fit in 32 GB (19.3 GB and 20.9 GB) where the bf16 cache does not.
+  Keeping only these records, measured peak GPU memory drops from 22.4 GB to 18.6 GB with bf16
+  weights, and windows of 48 and 64 frames fit in 32 GB (19.3 GB and 20.9 GB) where the bf16
+  cache does not.
 
 ![LongLive-2.0-5B, second prompt](assets/longlive2_5b_goldrush.gif)
 

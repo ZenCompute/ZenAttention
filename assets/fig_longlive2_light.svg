@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -8 944 784" width="944" height="784" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="ZenAttention against the LongLive 2.0 NVFP4 KV cache on LongLive-2.0-5B">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -8 944 968" width="944" height="968" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="ZenAttention against the LongLive 2.0 NVFP4 KV cache on LongLive-2.0-5B">
 <rect x="0" y="2" width="12" height="12" rx="2" fill="#8c959f"/>
 <text x="18" y="13" font-size="12.5" fill="#59636e">16-bit baseline</text>
 <rect x="148.0" y="2" width="12" height="12" rx="2" fill="#2a78d6"/>
@@ -29,7 +29,7 @@
 <path d="M300.0 164.0 h111.3 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-111.3 z" fill="#1baf7a"/>
 <text x="423.3" y="177.0" font-size="12.5" fill="#1f2328" font-weight="600">27.3 s  ·  3.1× faster than the LongLive cache</text>
 <text x="490.0" y="220" font-size="12" fill="#59636e" text-anchor="middle">seconds (shorter is better)</text>
-<text x="0" y="268" font-size="14" font-weight="600" fill="#1f2328">Whole rollout with LongLive 2.0's own 4-bit linear layers (W4A4), 32 s of video</text>
+<text x="0" y="268" font-size="14" font-weight="600" fill="#1f2328">Whole rollout with LongLive 2.0's own 4-bit linear layers (W4A4), 32 s of video, 4 prompts</text>
 <line x1="300.0" y1="280" x2="300.0" y2="342" stroke="#d1d9e0" stroke-width="1"/>
 <text x="300.0" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
 <line x1="408.6" y1="280" x2="408.6" y2="342" stroke="#d1d9e0" stroke-width="1"/>
@@ -45,50 +45,71 @@
 <path d="M300.0 318.0 h193.1 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-193.1 z" fill="#1baf7a"/>
 <text x="505.1" y="331.0" font-size="12.5" fill="#1f2328" font-weight="600">36.3 s  ·  1.75× faster</text>
 <text x="490.0" y="374" font-size="12" fill="#59636e" text-anchor="middle">seconds for the denoising network</text>
-<text x="0" y="422" font-size="14" font-weight="600" fill="#1f2328">Change of latent detail vs. bf16 baseline, 6 prompts</text>
+<text x="0" y="422" font-size="14" font-weight="600" fill="#1f2328">Peak GPU memory of that rollout (W4A4 weights)</text>
 <line x1="300.0" y1="434" x2="300.0" y2="526" stroke="#d1d9e0" stroke-width="1"/>
-<text x="300.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">-3</text>
+<text x="300.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
 <line x1="395.0" y1="434" x2="395.0" y2="526" stroke="#d1d9e0" stroke-width="1"/>
-<text x="395.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">-2</text>
+<text x="395.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">4</text>
 <line x1="490.0" y1="434" x2="490.0" y2="526" stroke="#d1d9e0" stroke-width="1"/>
-<text x="490.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">-1</text>
+<text x="490.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">8</text>
 <line x1="585.0" y1="434" x2="585.0" y2="526" stroke="#d1d9e0" stroke-width="1"/>
-<text x="585.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<text x="585.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">12</text>
 <line x1="680.0" y1="434" x2="680.0" y2="526" stroke="#d1d9e0" stroke-width="1"/>
-<text x="680.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">1</text>
-<rect x="528.0" y="434" width="114.0" height="92" fill="#59636e" opacity="0.28"/>
-<text x="288" y="455.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
-<path d="M585.0 442.0 h-51.1 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h51.1 z" fill="#2a78d6"/>
-<text x="595.0" y="455.0" font-size="12.5" fill="#1f2328">−0.58</text>
-<text x="288" y="485.0" font-size="13" fill="#1f2328" text-anchor="end">LongLive 2.0 NVFP4 KV cache</text>
-<path d="M585.0 472.0 h-205.0 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h205.0 z" fill="#eb6834"/>
-<text x="595.0" y="485.0" font-size="12.5" fill="#1f2328">−2.20</text>
-<text x="288" y="515.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
-<path d="M585.0 502.0 h-96.7 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h96.7 z" fill="#1baf7a"/>
-<text x="595.0" y="515.0" font-size="12.5" fill="#1f2328" font-weight="600">−1.06</text>
-<line x1="585.0" y1="432" x2="585.0" y2="526" stroke="#59636e" stroke-width="1.2"/>
-<text x="490.0" y="558" font-size="12" fill="#59636e" text-anchor="middle">% (closer to 0 is better; grey band = baseline's own spread)</text>
-<text x="0" y="606" font-size="14" font-weight="600" fill="#1f2328">KV-cache size, 32-frame window</text>
+<text x="680.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">16</text>
+<text x="288" y="455.0" font-size="13" fill="#1f2328" text-anchor="end">bf16 cache + FlashAttention</text>
+<path d="M300.0 442.0 h330.9 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-330.9 z" fill="#8c959f"/>
+<text x="642.9" y="455.0" font-size="12.5" fill="#1f2328">14.1 GB</text>
+<text x="288" y="485.0" font-size="13" fill="#1f2328" text-anchor="end">LongLive 2.0 as shipped (NVFP4 KV cache)</text>
+<path d="M300.0 472.0 h290.5 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-290.5 z" fill="#eb6834"/>
+<text x="602.5" y="485.0" font-size="12.5" fill="#1f2328">12.4 GB</text>
+<text x="288" y="515.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">same weights + ZenAttention</text>
+<path d="M300.0 502.0 h238.2 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-238.2 z" fill="#1baf7a"/>
+<text x="550.2" y="515.0" font-size="12.5" fill="#1f2328" font-weight="600">10.2 GB  (one run)</text>
+<text x="490.0" y="558" font-size="12" fill="#59636e" text-anchor="middle">GB (smaller is better)</text>
+<text x="0" y="606" font-size="14" font-weight="600" fill="#1f2328">Change of latent detail vs. bf16 baseline, bf16 weights, 8 prompts</text>
 <line x1="300.0" y1="618" x2="300.0" y2="710" stroke="#d1d9e0" stroke-width="1"/>
-<text x="300.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
-<line x1="376.0" y1="618" x2="376.0" y2="710" stroke="#d1d9e0" stroke-width="1"/>
-<text x="376.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">2</text>
-<line x1="452.0" y1="618" x2="452.0" y2="710" stroke="#d1d9e0" stroke-width="1"/>
-<text x="452.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">4</text>
-<line x1="528.0" y1="618" x2="528.0" y2="710" stroke="#d1d9e0" stroke-width="1"/>
-<text x="528.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">6</text>
-<line x1="604.0" y1="618" x2="604.0" y2="710" stroke="#d1d9e0" stroke-width="1"/>
-<text x="604.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">8</text>
+<text x="300.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">-3</text>
+<line x1="395.0" y1="618" x2="395.0" y2="710" stroke="#d1d9e0" stroke-width="1"/>
+<text x="395.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">-2</text>
+<line x1="490.0" y1="618" x2="490.0" y2="710" stroke="#d1d9e0" stroke-width="1"/>
+<text x="490.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">-1</text>
+<line x1="585.0" y1="618" x2="585.0" y2="710" stroke="#d1d9e0" stroke-width="1"/>
+<text x="585.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
 <line x1="680.0" y1="618" x2="680.0" y2="710" stroke="#d1d9e0" stroke-width="1"/>
-<text x="680.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">10</text>
-<text x="288" y="639.0" font-size="13" fill="#1f2328" text-anchor="end">bf16 cache</text>
-<path d="M300.0 626.0 h363.5 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-363.5 z" fill="#8c959f"/>
-<text x="675.5" y="639.0" font-size="12.5" fill="#1f2328">9.67 GiB</text>
+<text x="680.0" y="725" font-size="11.5" fill="#59636e" text-anchor="middle">1</text>
+<rect x="471.0" y="618" width="228.0" height="92" fill="#59636e" opacity="0.28"/>
+<text x="288" y="639.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M585.0 626.0 h13.1 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-13.1 z" fill="#2a78d6"/>
+<text x="610.1" y="639.0" font-size="12.5" fill="#1f2328">+0.18</text>
 <text x="288" y="669.0" font-size="13" fill="#1f2328" text-anchor="end">LongLive 2.0 NVFP4 KV cache</text>
-<path d="M300.0 656.0 h99.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-99.4 z" fill="#eb6834"/>
-<text x="411.4" y="669.0" font-size="12.5" fill="#1f2328">2.72 GiB</text>
+<path d="M585.0 656.0 h-180.3 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h180.3 z" fill="#eb6834"/>
+<text x="595.0" y="669.0" font-size="12.5" fill="#1f2328">−1.94</text>
 <text x="288" y="699.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
-<path d="M300.0 686.0 h118.7 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-118.7 z" fill="#1baf7a"/>
-<text x="430.7" y="699.0" font-size="12.5" fill="#1f2328" font-weight="600">3.23 GiB</text>
-<text x="490.0" y="742" font-size="12" fill="#59636e" text-anchor="middle">GiB (smaller is better)</text>
+<path d="M585.0 686.0 h-70.1 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h70.1 z" fill="#1baf7a"/>
+<text x="595.0" y="699.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.78</text>
+<line x1="585.0" y1="616" x2="585.0" y2="710" stroke="#59636e" stroke-width="1.2"/>
+<text x="490.0" y="742" font-size="12" fill="#59636e" text-anchor="middle">% (closer to 0 is better; grey band = baseline's own spread)</text>
+<text x="0" y="790" font-size="14" font-weight="600" fill="#1f2328">KV-cache size, 32-frame window</text>
+<line x1="300.0" y1="802" x2="300.0" y2="894" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="909" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<line x1="376.0" y1="802" x2="376.0" y2="894" stroke="#d1d9e0" stroke-width="1"/>
+<text x="376.0" y="909" font-size="11.5" fill="#59636e" text-anchor="middle">2</text>
+<line x1="452.0" y1="802" x2="452.0" y2="894" stroke="#d1d9e0" stroke-width="1"/>
+<text x="452.0" y="909" font-size="11.5" fill="#59636e" text-anchor="middle">4</text>
+<line x1="528.0" y1="802" x2="528.0" y2="894" stroke="#d1d9e0" stroke-width="1"/>
+<text x="528.0" y="909" font-size="11.5" fill="#59636e" text-anchor="middle">6</text>
+<line x1="604.0" y1="802" x2="604.0" y2="894" stroke="#d1d9e0" stroke-width="1"/>
+<text x="604.0" y="909" font-size="11.5" fill="#59636e" text-anchor="middle">8</text>
+<line x1="680.0" y1="802" x2="680.0" y2="894" stroke="#d1d9e0" stroke-width="1"/>
+<text x="680.0" y="909" font-size="11.5" fill="#59636e" text-anchor="middle">10</text>
+<text x="288" y="823.0" font-size="13" fill="#1f2328" text-anchor="end">bf16 cache</text>
+<path d="M300.0 810.0 h363.5 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-363.5 z" fill="#8c959f"/>
+<text x="675.5" y="823.0" font-size="12.5" fill="#1f2328">9.67 GiB</text>
+<text x="288" y="853.0" font-size="13" fill="#1f2328" text-anchor="end">LongLive 2.0 NVFP4 KV cache</text>
+<path d="M300.0 840.0 h99.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-99.4 z" fill="#eb6834"/>
+<text x="411.4" y="853.0" font-size="12.5" fill="#1f2328">2.72 GiB</text>
+<text x="288" y="883.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M300.0 870.0 h118.7 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-118.7 z" fill="#1baf7a"/>
+<text x="430.7" y="883.0" font-size="12.5" fill="#1f2328" font-weight="600">3.23 GiB</text>
+<text x="490.0" y="926" font-size="12" fill="#59636e" text-anchor="middle">GiB (smaller is better)</text>
 </svg>

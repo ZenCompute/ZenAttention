@@ -51,7 +51,7 @@
 <text x="647.8" y="331.0" font-size="12.5" fill="#1f2328">−9.43</text>
 <line x1="637.8" y1="248" x2="637.8" y2="342" stroke="#59636e" stroke-width="1.2"/>
 <text x="490.0" y="374" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, %</text>
-<text x="0" y="422" font-size="14" font-weight="600" fill="#1f2328">LongLive-2.0-5B — chunks 8 to 23, 6 prompts × 1 to 3 runs</text>
+<text x="0" y="422" font-size="14" font-weight="600" fill="#1f2328">LongLive-2.0-5B — chunks 8 to 23, 8 prompts × 1 to 3 runs</text>
 <line x1="300.0" y1="434" x2="300.0" y2="556" stroke="#d1d9e0" stroke-width="1"/>
 <text x="300.0" y="571" font-size="11.5" fill="#59636e" text-anchor="middle">-16</text>
 <line x1="384.4" y1="434" x2="384.4" y2="556" stroke="#d1d9e0" stroke-width="1"/>
@@ -62,20 +62,20 @@
 <text x="553.3" y="571" font-size="11.5" fill="#59636e" text-anchor="middle">-4</text>
 <line x1="637.8" y1="434" x2="637.8" y2="556" stroke="#d1d9e0" stroke-width="1"/>
 <text x="637.8" y="571" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
-<rect x="625.1" y="434" width="25.3" height="122" fill="#59636e" opacity="0.28"/>
+<rect x="612.4" y="434" width="50.7" height="122" fill="#59636e" opacity="0.28"/>
 <text x="288" y="455.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
-<path d="M637.8 442.0 h-8.2 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h8.2 z" fill="#2a78d6"/>
-<text x="647.8" y="455.0" font-size="12.5" fill="#1f2328">−0.58</text>
+<path d="M637.8 442.0 h0.0 a3.7999999999999545 3.7999999999999545 0 0 1 3.7999999999999545 3.7999999999999545 v10.400000000000091 a3.7999999999999545 3.7999999999999545 0 0 1 -3.7999999999999545 3.7999999999999545 h-0.0 z" fill="#2a78d6"/>
+<text x="649.6" y="455.0" font-size="12.5" fill="#1f2328">+0.18</text>
 <text x="288" y="485.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
-<path d="M637.8 472.0 h-18.4 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h18.4 z" fill="#1baf7a"/>
-<text x="647.8" y="485.0" font-size="12.5" fill="#1f2328" font-weight="600">−1.06</text>
+<path d="M637.8 472.0 h-12.5 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h12.5 z" fill="#1baf7a"/>
+<text x="647.8" y="485.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.78</text>
 <text x="288" y="515.0" font-size="13" fill="#1f2328" text-anchor="end">LongLive 2.0 NVFP4 KV cache</text>
-<path d="M637.8 502.0 h-42.4 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h42.4 z" fill="#eb6834"/>
-<text x="647.8" y="515.0" font-size="12.5" fill="#1f2328">−2.20</text>
+<path d="M637.8 502.0 h-37.0 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h37.0 z" fill="#eb6834"/>
+<text x="647.8" y="515.0" font-size="12.5" fill="#1f2328">−1.94</text>
 <text x="288" y="545.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
-<path d="M637.8 532.0 h-205.6 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h205.6 z" fill="#eb6834"/>
-<text x="647.8" y="545.0" font-size="12.5" fill="#1f2328">−9.93</text>
+<path d="M637.8 532.0 h-218.9 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h218.9 z" fill="#eb6834"/>
+<text x="647.8" y="545.0" font-size="12.5" fill="#1f2328">−10.56</text>
 <line x1="637.8" y1="432" x2="637.8" y2="556" stroke="#59636e" stroke-width="1.2"/>
 <text x="490.0" y="588" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, %</text>
-<text x="0" y="612" font-size="11.5" fill="#59636e">Grey band at zero: half the difference between two baseline runs.</text>
+<text x="0" y="612" font-size="11.5" fill="#59636e">Grey band at zero: half the difference between two baseline runs (mean over prompts).</text>
 </svg>
