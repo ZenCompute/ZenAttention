@@ -1,8 +1,8 @@
 ZenAttention prebuilt kernel
 
 file        _zen_fp4.cpython-310-x86_64-linux-gnu.so
-size        885776 bytes
-sha256      155ae8a126492db1b83d352ae367d6c9c988b57f8bdb05e478690e7d12cc8fba
+size        869392 bytes
+sha256      5b73edc43cdd3ff36271d6dcfd43b0a6c5890f325dfce0a60dc08d23fcafab23
 
 platform    Linux x86-64, glibc 2.32 or newer (built against 2.39), libstdc++ with GLIBCXX_3.4.21 or newer
 python      CPython 3.10 (ABI tag cpython-310; built with 3.10.22)
