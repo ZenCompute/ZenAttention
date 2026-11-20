@@ -115,6 +115,11 @@ from the baseline.
   attention under a criterion fixed before the runs (ZenAttention at least 3 points from the
   baseline while SageAttention2++ stays within 2). Over one minute both stay inside the
   baseline's own spread; SageAttention3 loses 11% to 31% of detail in the first 30 seconds.
+- **Known failure case.** The result above is for rollouts whose first chunk comes from bf16
+  attention, the protocol used throughout. Starting one of these prompts from an fp32 first chunk
+  instead, ZenAttention loses about 5.6 points of detail once the window starts to slide (9 runs;
+  the rollout either drops by about 6 points or stays within 1), where SageAttention2++ loses
+  0.9. Three other prompts tested the same way show no gap. The cause is under investigation.
 
 ### LongLive-1.3B (one minute, 8 held-out prompts, 2 runs per kernel)
 
