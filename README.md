@@ -165,9 +165,9 @@ For each attention call, the current chunk reads the cached history:
 2. **Two precision tiers, one softmax.** The newest history frame and the current chunk use
    8-bit operands; older frames use 4-bit operands. Scores of all tiers are normalised together.
 3. **Bias corrections for the 4-bit tier.** Mean/residual split of the keys, de-shrink of the
-   quantised inner product, variance (Jensen) correction of the scores, stochastic rounding of
-   the lowest level of the attention weights with a denominator computed from the rounded
-   weights, and a per-channel gain on the values.
+   quantised inner product, variance (Jensen) correction of the scores, dithered rounding of the
+   small 4-bit attention weights, and a per-channel gain on the values. The normaliser is
+   computed from the rounded weights, so each output row is a proper weighted mean.
 
 Why the newest frame needs 8 bits: Wan-family streaming models contain a head that copies the
 same position of the previous frame almost one-to-one. The 4-bit score error on that head is as
@@ -185,16 +185,23 @@ Each ingredient has precedents in the quantisation and LLM KV-cache literature; 
 | `zen_attention/reference.py` | Readable PyTorch reference of the operator (slow; for study and for checking outputs) |
 | `integrations/` | Glue code for Self-Forcing and LongLive |
 | `examples/` | Install check and micro-benchmark |
+| `docs/related_work.md` | Where each ingredient of the method comes from |
 | `assets/` | Charts, side-by-side clips and full videos used above |
 
 The CUDA kernel is distributed as a prebuilt binary. Its source code is not part of this
-repository. The reference implementation defines the operator completely and can be used to
-reproduce the quality results without the binary.
+repository. The reference implementation defines the operator completely and agrees with the
+kernel to about 1e-4 (relative L2) per call on real model calls, including calls after the cache
+window has started to slide. It takes seconds per call, so it is meant for study and for checking
+outputs, not for full rollouts.
 
 ## Requirements
 
 - GPU with FP4 tensor-core support (compute capability 12.0: RTX 50 series). Tested on RTX 5090.
 - Linux x86-64, Python 3.10, PyTorch and CUDA runtime versions as listed in `zen_attention/_bin/BUILD_INFO.txt`.
+  The binary is tied to that exact PyTorch build.
+- Limits of this binary: head dimension 128, batch size 1, at most 5120 queries per call and 8
+  cached chunks. Self-Forcing and LongLive-1.3B fit. LongLive-2.0-5B at 704x1280 needs 7040
+  queries per call; its numbers above were measured with a wider build that is not included yet.
 
 ## License
 
