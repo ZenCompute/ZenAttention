@@ -114,7 +114,10 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
   2.0 cache, 3.23 GiB for ZenAttention, which also keeps an 8-bit record of the newest frame.
   Keeping only these records, measured peak GPU memory drops from 22.4 GB to 18.6 GB with bf16
   weights, and windows of 48 and 64 frames fit in 32 GB (19.3 GB and 20.9 GB) where the bf16
-  cache does not.
+  cache does not. These are peaks of memory allocated through PyTorch; the kernel binary
+  additionally reserves about 3.3 GiB of device memory outside PyTorch (see *Peak memory, whole
+  pipeline* under Self-Forcing), which the 32 GB figures leave room for but the comparisons
+  above do not include.
 
 ![LongLive-2.0-5B, second prompt](assets/longlive2_5b_goldrush.gif)
 
@@ -154,13 +157,17 @@ first seconds, which VBench does not register.
   (1.49x) and 22.9 s for the 8-bit persistent cache (1.34x). One call with 18 frames of history:
   1.40 ms against 2.12 ms. Whole denoising network with the upstream pipeline: 52.2 s against
   63.0 s (1.21x) and 98.8 s for bf16 (1.89x).
-- **Known issue in the glue.** The upstream pipeline still allocates its own bf16 cache, which the
-  glue no longer uses: peak GPU memory is 2.6 GiB higher with the glue (15.3 GiB against 12.7 GiB at
-  45 frames). Not allocating that cache is a pending change to `integrations/self_forcing.py`.
+- **Peak memory, whole pipeline.** With `install(pipeline.generator.model, pipeline)` the upstream
+  pipeline does not allocate its bf16 key/value cache (5.62 GiB), which the kernel does not read.
+  Peak memory allocated through PyTorch, against bf16: 9.70 GiB against 12.71 GiB at 18 latent
+  frames, 9.97 against 12.97 at 45 (both with VAE decoding) and 7.67 against 10.67 at 240 (without).
+  The kernel binary also takes 3.3 GiB of device memory outside PyTorch at its first call (the stack
+  reservation the CUDA driver makes for the kernel), so peak device memory in use is 0.1 to 0.3 GiB
+  above bf16: 17.3 against 17.0 GiB, 19.6 against 19.3 and 12.1 against 12.0.
 - **Memory.** 5.62 GiB (bf16), 2.83 GiB (8-bit persistent cache), 1.94 GiB (ZenAttention).
-- **Quality.** VBench: no dimension differs from the baseline or from 8-bit attention on 24
-  prompts at 11 seconds. At one minute (4 prompts) the main dimensions stay within the baseline's
-  spread, with ZenAttention's imaging quality 1.7 points above the baseline. Latent statistics:
+- **Quality.** VBench: no dimension differs from the baseline or from 8-bit attention on 40
+  prompts at 11 seconds. At one minute (8 prompts) the only dimension that differs is imaging
+  quality, 2.1 points above the baseline. Latent statistics:
   on 8 held-out prompts at 45 latent frames no prompt shows a detail gap to 8-bit attention under
   a criterion fixed before the runs (ZenAttention at least 3 points from the baseline while
   SageAttention2++ stays within 2). SageAttention3 loses 11% to 31% of detail in the first 30

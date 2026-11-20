@@ -5,7 +5,7 @@ Written against https://github.com/guandeh17/Self-Forcing at commit
 
     # run from the Self-Forcing repository root, with this repository on PYTHONPATH
     from integrations.self_forcing import install
-    install(pipeline.generator.model)          # once, before pipeline.inference(...)
+    install(pipeline.generator.model, pipeline)    # once, before pipeline.inference(...)
 
 `install` replaces the KV-cache branch of `CausalWanSelfAttention.forward` in every block.  The
 upstream branch stores keys and values of the whole window in bf16, shifts them when the window is
@@ -25,13 +25,21 @@ and does three things:
                        chunk takes the slot of the oldest one.  If the model has sink frames
                        (`sink_size`), the first chunks keep their slots for the whole rollout.
 
-Scope: inference with batch size 1 and chunks of equal length (text-to-video).  The teacher-forcing
-path (`kv_cache is None`) is passed to the upstream method unchanged.  The pipeline's own
-`kv_cache["k"]` / `kv_cache["v"]` tensors are not read or written any more; only
-`kv_cache["global_end_index"]` is still updated.
+The replacement never reads the pipeline's `kv_cache["k"]` / `kv_cache["v"]` and updates only
+`kv_cache["global_end_index"]`.  Given the pipeline, `install` also replaces
+`pipeline._initialize_kv_cache`, so that these two tensors are created with length zero instead of
+as the bf16 window (2 x 30 blocks x 32760 tokens x 12 heads x 128, 5.62 GiB); the index entries and
+the cross-attention cache are created as upstream creates them.  `install(model)` alone leaves the
+pipeline's allocation of the window in place, unused.
+
+Scope: inference with batch size 1 and chunks of equal length (text-to-video) through
+`pipeline/causal_inference.py`.  The teacher-forcing path (`kv_cache is None`) is passed to the
+upstream method unchanged.
 """
 import math
 import types
+
+import torch
 
 from zen_attention import MAX_SLOTS, KernelCache
 
@@ -105,8 +113,36 @@ def zen_forward(self, x, seq_lens, grid_sizes, freqs, block_mask, kv_cache=None,
     return self.o(out.flatten(2))
 
 
-def install(model):
-    """Route the cached self-attention of every block of a `CausalWanModel` through the kernel."""
+def _initialize_kv_cache(self, batch_size, dtype, device, kv_cache_size_override=None):
+    """Replacement of the pipeline's `_initialize_kv_cache` (accepts the arguments of Self-Forcing's
+    and of LongLive's).  Per block it creates the entries upstream creates, with the self-attention
+    keys and values of length zero; the requested cache size is not used."""
+    self.kv_cache1 = [{
+        "k": torch.zeros([batch_size, 0, 12, 128], dtype=dtype, device=device),
+        "v": torch.zeros([batch_size, 0, 12, 128], dtype=dtype, device=device),
+        "global_end_index": torch.tensor([0], dtype=torch.long, device=device),
+        "local_end_index": torch.tensor([0], dtype=torch.long, device=device),
+    } for _ in range(self.num_transformer_blocks)]
+
+
+def _install_cache(pipeline):
+    if not hasattr(pipeline, "kv_cache1"):
+        raise ValueError("expected the pipeline of pipeline/causal_inference.py (cache attribute kv_cache1)")
+    pipeline._initialize_kv_cache = types.MethodType(_initialize_kv_cache, pipeline)
+    pipeline.kv_cache1 = None            # a cache allocated earlier is released; the next inference creates one
+
+
+def _uninstall_cache(pipeline):
+    if "_initialize_kv_cache" in vars(pipeline):
+        del pipeline._initialize_kv_cache    # the instance override; the class method is visible again
+        pipeline.kv_cache1 = None            # the next inference allocates the upstream cache
+
+
+def install(model, pipeline=None):
+    """Route the cached self-attention of every block of a `CausalWanModel` through the kernel.
+
+    `pipeline`: the `CausalInferencePipeline` that runs `model`.  When given, the pipeline creates its
+    key/value cache without the bf16 self-attention window (see the module docstring)."""
     for layer, block in enumerate(model.blocks):
         attn = block.self_attn
         if attn.head_dim != 128:
@@ -115,14 +151,18 @@ def install(model):
             attn._zen_upstream_forward = attn.forward
         attn._zen_layer = layer
         attn.forward = types.MethodType(zen_forward, attn)
+    if pipeline is not None:
+        _install_cache(pipeline)
     return model
 
 
-def uninstall(model):
-    """Restore the upstream method."""
+def uninstall(model, pipeline=None):
+    """Restore the upstream method and, given the pipeline passed to `install`, its cache initialiser."""
     for block in model.blocks:
         attn = block.self_attn
         if hasattr(attn, "_zen_upstream_forward"):
             del attn.forward                 # the instance override; the class method is visible again
             del attn._zen_upstream_forward
+    if pipeline is not None:
+        _uninstall_cache(pipeline)
     return model

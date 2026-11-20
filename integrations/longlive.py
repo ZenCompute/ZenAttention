@@ -5,7 +5,7 @@ Written against https://github.com/NVlabs/LongLive at commit
 
     # run from LongLive1.0/, with this repository on PYTHONPATH
     from integrations.longlive import install
-    install(pipeline.generator.model)          # once, before pipeline.inference(...)
+    install(pipeline.generator.model, pipeline)    # once, before pipeline.inference(...)
 
 LongLive attends to a "frame sink" (the first chunk of the video, kept for the whole rollout) plus a
 local window of the most recent frames.  With the released configuration (`local_attn_size: 12`,
@@ -17,6 +17,14 @@ The upstream branch clones the whole bf16 cache at every call and shifts it when
 The replacement does neither: finished chunks are quantised once into their slot, and a call reads
 the slots as stored (see `integrations/self_forcing.py`, whose per-layer state is reused here).
 
+The replacement returns no cache update, so `_apply_cache_updates` only sets the two index entries
+and `kv_cache["k"]` / `kv_cache["v"]` are never read.  Given the pipeline, `install` also replaces
+`pipeline._initialize_kv_cache`, which `inference` calls at every rollout, so that these two tensors
+are created with length zero instead of as the bf16 window (2 x 30 blocks x `local_attn_size` x 1560
+tokens x 12 heads x 128, 3.21 GiB with the released configuration); the index entries and the
+cross-attention cache are created as upstream creates them.  `install(model)` alone leaves the
+pipeline's allocation of the window in place, unused.
+
 Scope: single-prompt inference (`pipeline/causal_inference.py`) with batch size 1.  The KV re-cache
 of the interactive pipeline (prompt switch) rewrites chunks that are already cached and is not
 supported; the replacement raises if it is asked to recompute.  LongLive-2.0-5B issues 7040 queries
@@ -25,7 +33,7 @@ per call, more than this binary accepts (5120).
 import math
 import types
 
-from .self_forcing import History
+from .self_forcing import History, _install_cache, _uninstall_cache
 
 
 def zen_forward(self, x, seq_lens, grid_sizes, freqs, block_mask, kv_cache=None, current_start=0, cache_start=None,
@@ -66,8 +74,11 @@ def zen_forward(self, x, seq_lens, grid_sizes, freqs, block_mask, kv_cache=None,
     return self.o(out.flatten(2)), (current_start + s, cached_tokens, None)
 
 
-def install(model):
-    """Route the cached self-attention of every block of LongLive's `CausalWanModel` through the kernel."""
+def install(model, pipeline=None):
+    """Route the cached self-attention of every block of LongLive's `CausalWanModel` through the kernel.
+
+    `pipeline`: the `CausalInferencePipeline` that runs `model`.  When given, the pipeline creates its
+    key/value cache without the bf16 self-attention window (see the module docstring)."""
     for layer, block in enumerate(model.blocks):
         attn = block.self_attn
         if attn.head_dim != 128:
@@ -76,14 +87,18 @@ def install(model):
             attn._zen_upstream_forward = attn.forward
         attn._zen_layer = layer
         attn.forward = types.MethodType(zen_forward, attn)
+    if pipeline is not None:
+        _install_cache(pipeline)
     return model
 
 
-def uninstall(model):
-    """Restore the upstream method."""
+def uninstall(model, pipeline=None):
+    """Restore the upstream method and, given the pipeline passed to `install`, its cache initialiser."""
     for block in model.blocks:
         attn = block.self_attn
         if hasattr(attn, "_zen_upstream_forward"):
             del attn.forward                 # the instance override; the class method is visible again
             del attn._zen_upstream_forward
+    if pipeline is not None:
+        _uninstall_cache(pipeline)
     return model
