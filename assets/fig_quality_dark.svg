@@ -64,17 +64,17 @@
 <text x="637.8" y="571" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
 <rect x="625.1" y="434" width="25.3" height="122" fill="#9198a1" opacity="0.28"/>
 <text x="288" y="455.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention2++ (8-bit)</text>
-<path d="M637.8 442.0 h-6.6 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h6.6 z" fill="#3987e5"/>
-<text x="647.8" y="455.0" font-size="12.5" fill="#f0f6fc">about −0.5</text>
+<path d="M637.8 442.0 h-8.2 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h8.2 z" fill="#3987e5"/>
+<text x="647.8" y="455.0" font-size="12.5" fill="#f0f6fc">−0.58</text>
 <text x="288" y="485.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention</text>
-<path d="M637.8 472.0 h-19.2 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h19.2 z" fill="#199e70"/>
-<text x="647.8" y="485.0" font-size="12.5" fill="#f0f6fc" font-weight="600">−1.1</text>
+<path d="M637.8 472.0 h-18.4 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h18.4 z" fill="#199e70"/>
+<text x="647.8" y="485.0" font-size="12.5" fill="#f0f6fc" font-weight="600">−1.06</text>
 <text x="288" y="515.0" font-size="13" fill="#f0f6fc" text-anchor="end">LongLive 2.0 NVFP4 KV cache</text>
 <path d="M637.8 502.0 h-42.4 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h42.4 z" fill="#d95926"/>
-<text x="647.8" y="515.0" font-size="12.5" fill="#f0f6fc">−2.2</text>
+<text x="647.8" y="515.0" font-size="12.5" fill="#f0f6fc">−2.20</text>
 <text x="288" y="545.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention3 (4-bit)</text>
-<path d="M637.8 532.0 h-198.7 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h198.7 z" fill="#d95926"/>
-<text x="647.8" y="545.0" font-size="12.5" fill="#f0f6fc">about −9.6</text>
+<path d="M637.8 532.0 h-205.6 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h205.6 z" fill="#d95926"/>
+<text x="647.8" y="545.0" font-size="12.5" fill="#f0f6fc">−9.93</text>
 <line x1="637.8" y1="432" x2="637.8" y2="556" stroke="#9198a1" stroke-width="1.2"/>
 <text x="490.0" y="588" font-size="12" fill="#9198a1" text-anchor="middle">change of latent detail vs. bf16 baseline, %</text>
 <text x="0" y="612" font-size="11.5" fill="#9198a1">Grey band at zero: half the difference between two baseline runs.</text>

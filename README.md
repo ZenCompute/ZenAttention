@@ -75,21 +75,26 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fig_longlive2_dark.svg">
-  <img src="assets/fig_longlive2_light.svg" alt="ZenAttention against the LongLive 2.0 NVFP4 KV cache: self-attention time 55.6 s against 160.5 s, whole rollout with 4-bit linear layers 36.3 s against 63.7 s, detail change -1.1% against -2.2%, cache size 2.42 GiB against 2.72 GiB" width="920">
+  <img src="assets/fig_longlive2_light.svg" alt="ZenAttention against the LongLive 2.0 NVFP4 KV cache: self-attention path 27.3 s against 84.8 s, whole rollout with 4-bit linear layers 36.3 s against 63.7 s, detail change -1.1% against -2.2%, cache size 3.23 GiB against 2.72 GiB" width="920">
 </picture>
 
-- **Attention time.** The LongLive 2.0 cache leaves attention time where bf16 is: with its
-  compiled quantiser, quantising and de-quantising add under 1%. ZenAttention takes 55.6 s where
-  bf16 takes 159.4 s for a 128-second video.
-- **The whole model in 4 bits.** LongLive 2.0 also ships 4-bit linear layers (W4A4). With those
-  weights attention becomes 62% of the denoising time, so the attention kernel decides the total:
-  63.7 s as shipped, 36.3 s with the same weights and ZenAttention (one prompt, three runs).
-- **Quality.** Over six prompts the LongLive 2.0 cache is 2.2 points below the baseline in detail
-  and ZenAttention 1.1 points below. On three of the six they are level; the baseline's own
-  run-to-run spread on these prompts is 0.3 to 1 point.
-- **Memory.** Keeping only the 4-bit records, ZenAttention's cache is 2.42 GiB against 2.72 GiB
-  for the LongLive 2.0 cache and 9.67 GiB in bf16; measured peak GPU memory drops from 22.4 GB
-  to 18.6 GB.
+- **Attention time.** The LongLive 2.0 cache does not make attention faster; it makes it slower.
+  In a 64-second rollout with its compiled quantiser its path takes 84.8 s (bf16 attention 78.9 s,
+  de-quantising 3.5 s, quantising 2.4 s) against 78.7 s for plain bf16, 33.5 s for
+  SageAttention2++ and 27.3 s for ZenAttention.
+- **The whole model in 4 bits.** LongLive 2.0 also ships 4-bit linear layers (W4A4), which run as
+  native FP4 matrix products on this GPU. With those weights attention becomes 62% of the
+  denoising time, so the attention kernel decides the total: 63.7 s as shipped, 36.3 s with the
+  same weights and ZenAttention. On two prompts with three runs each, the quality of the two is
+  not distinguishable from W4A4 with bf16 attention.
+- **Quality with bf16 weights.** Over six prompts the LongLive 2.0 cache is 2.2 points below the
+  baseline in detail (lower in 9 of 10 runs), ZenAttention 1.1 points and SageAttention2++ 0.6
+  points. The difference between ZenAttention and 8-bit attention is within the spread of the
+  prompts; on the three prompts with repeated runs ZenAttention and the LongLive cache are level.
+- **Memory.** Both cut the bf16 cache (9.67 GiB) by about three times: 2.72 GiB for the LongLive
+  2.0 cache, 3.23 GiB for ZenAttention, which also keeps an 8-bit record of the newest frame.
+  Keeping only these records, measured peak GPU memory drops from 22.4 GB to 18.6 GB, and windows
+  of 48 and 64 frames fit in 32 GB (19.3 GB and 20.9 GB) where the bf16 cache does not.
 
 ![LongLive-2.0-5B, second prompt](assets/longlive2_5b_goldrush.gif)
 
@@ -100,11 +105,8 @@ How to read this comparison:
 
 - The quality numbers have one to three runs per kernel per prompt. At the full 128 seconds the
   baseline's own spread reaches 3 to 6 points and neither method can be told apart from it.
-- The LongLive 2.0 bar in the time panel is the bf16 time of the same run scaled by the ratio
-  measured with its compiled quantiser in a shorter run.
-- Whether LongLive 2.0's 4-bit linear layers execute as native 4-bit matrix products on this GPU
-  or as a numerical emulation has not been established here; the differences between attention
-  kernels do not depend on it, the absolute seconds may.
+- LongLive 2.0's quantiser was built with its compiled CUDA backend for the timings; with its
+  reference backend quantising alone takes longer than the attention.
 - LongLive-2.0-5B needs 7040 queries per call; it was measured with a wider build of the kernel
   than the binary in this repository (see *Requirements*).
 
@@ -173,7 +175,8 @@ Full one-minute videos: [reading on a cloud](assets/longlive_1.3b_reading.mp4),
 ### LongLive-2.0-5B
 
 See *Head to head with LongLive 2.0* above. Against the generic kernels on this model:
-SageAttention2++ 68.8 s, SageAttention3 65.0 s with 10 points less detail, ZenAttention 55.6 s.
+SageAttention2++ 68.8 s, SageAttention3 65.0 s with 10 points less detail, ZenAttention 55.6 s
+for a 128-second video.
 
 ### More streaming models
 

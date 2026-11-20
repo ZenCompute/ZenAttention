@@ -70,8 +70,8 @@
 <path d="M300.0 548.0 h332.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-332.4 z" fill="#6e7681"/>
 <text x="644.4" y="561.0" font-size="12.5" fill="#f0f6fc">159.4 s  ·  0.43×</text>
 <text x="288" y="591.0" font-size="13" fill="#f0f6fc" text-anchor="end">LongLive 2.0 NVFP4 KV cache†</text>
-<path d="M300.0 578.0 h334.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-334.8 z" fill="#d95926"/>
-<text x="646.8" y="591.0" font-size="12.5" fill="#f0f6fc">160.5 s  ·  0.43×</text>
+<path d="M300.0 578.0 h358.5 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-358.5 z" fill="#d95926"/>
+<text x="670.5" y="591.0" font-size="12.5" fill="#f0f6fc">171.7 s  ·  0.40×</text>
 <text x="288" y="621.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention2++ (8-bit)</text>
 <path d="M300.0 608.0 h141.2 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-141.2 z" fill="#3987e5"/>
 <text x="453.2" y="621.0" font-size="12.5" fill="#f0f6fc">68.8 s  ·  1.00×</text>
@@ -82,6 +82,6 @@
 <path d="M300.0 668.0 h113.3 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-113.3 z" fill="#199e70"/>
 <text x="425.3" y="681.0" font-size="12.5" fill="#f0f6fc" font-weight="600">55.6 s  ·  1.24×</text>
 <text x="490.0" y="724" font-size="12" fill="#9198a1" text-anchor="middle">self-attention time, seconds</text>
-<text x="0" y="748" font-size="11.5" fill="#9198a1">† bf16 time scaled by 1.007: with LongLive's compiled quantiser its attention took 78.1 s plus 0.8 s of</text>
-<text x="0" y="764" font-size="11.5" fill="#9198a1">  quantise / de-quantise against 78.3 s for bf16 in a 64-second run.</text>
+<text x="0" y="748" font-size="11.5" fill="#9198a1">† bf16 time scaled by 1.077: in a 64-second run with LongLive's compiled quantiser its path took 84.8 s</text>
+<text x="0" y="764" font-size="11.5" fill="#9198a1">  (attention 78.9 s, de-quantise 3.5 s, quantise 2.4 s) against 78.7 s for bf16.</text>
 </svg>
