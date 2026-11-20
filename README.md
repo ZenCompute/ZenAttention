@@ -28,6 +28,19 @@ compiled kernels, each pair measured in the same run):
   <img src="assets/fig_speedup_light.svg" alt="ZenAttention self-attention speed relative to SageAttention2++: 1.49x on Self-Forcing, 1.48x on Causal-Forcing, 1.42x on Context-Forcing, 1.50x on CausVid, 1.35x on LongLive-1.3B, 1.24x on LongLive-2.0-5B, 1.09x on Krea Realtime 14B" width="920">
 </picture>
 
+Whole denoising network with the model's own (upstream) pipeline, only the attention swapped, Self-Forcing:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig_e2e_dark.svg">
+  <img src="assets/fig_e2e_light.svg" alt="End-to-end denoising time on Self-Forcing: at one minute bf16 98.8 s, SageAttention2++ 63.0 s, ZenAttention 52.2 s (1.21x faster than 8-bit, 1.89x faster than bf16)" width="920">
+</picture>
+
+The end-to-end gain over 8-bit attention grows with video length (1.10x, 1.18x, 1.21x) because the cache
+fills up and attention takes a larger share of the time. Of the 10.8 s saved at one minute, about 8.8 s
+come from the kernel and 2 to 3 s from replacing the pipeline's own cache handling (it copies and shifts
+the whole bf16 cache when the window is full). Including VAE decoding, the gain is 1.06x, 1.10x and
+1.12x over 8-bit and 1.30x, 1.45x and 1.52x over bf16.
+
 Self-attention time by kernel on the three main models:
 
 <picture>
@@ -49,9 +62,11 @@ Picture quality with a standard benchmark (VBench dimensions that apply to arbit
   <img src="assets/fig_vbench_light.svg" alt="VBench scores relative to the bf16 baseline for SageAttention2++, ZenAttention and SageAttention3 on Self-Forcing, 24 prompts at 11 seconds and 4 prompts at one minute" width="920">
 </picture>
 
-Under a rule fixed before the runs, ZenAttention cannot be told apart from 8-bit attention or
-from the baseline on any of these dimensions at 11 seconds (24 prompts). SageAttention3 is lower
-on every prompt.
+Under a rule fixed before the runs, none of the 21 VBench cells (7 dimensions x whole video, first
+and last third) separates ZenAttention from the baseline, from SageAttention2++ or from LightX2V's
+8-bit persistent cache on 40 prompts at 11 seconds; SageAttention3 differs in 10 of 21. At one
+minute (8 prompts) the only cell that separates ZenAttention from the baseline is imaging quality,
+2.1 points higher; SageAttention3 differs in 13 of 21.
 
 ## Where existing options fall short
 
@@ -137,7 +152,11 @@ first seconds, which VBench does not register.
 
 - **Speed.** One-minute rollout: 17.1 s of self-attention against 25.4 s for SageAttention2++
   (1.49x) and 22.9 s for the 8-bit persistent cache (1.34x). One call with 18 frames of history:
-  1.40 ms against 2.12 ms.
+  1.40 ms against 2.12 ms. Whole denoising network with the upstream pipeline: 52.2 s against
+  63.0 s (1.21x) and 98.8 s for bf16 (1.89x).
+- **Known issue in the glue.** The upstream pipeline still allocates its own bf16 cache, which the
+  glue no longer uses: peak GPU memory is 2.6 GiB higher with the glue (15.3 GiB against 12.7 GiB at
+  45 frames). Not allocating that cache is a pending change to `integrations/self_forcing.py`.
 - **Memory.** 5.62 GiB (bf16), 2.83 GiB (8-bit persistent cache), 1.94 GiB (ZenAttention).
 - **Quality.** VBench: no dimension differs from the baseline or from 8-bit attention on 24
   prompts at 11 seconds. At one minute (4 prompts) the main dimensions stay within the baseline's
@@ -151,11 +170,16 @@ first seconds, which VBench does not register.
   first chunk instead, ZenAttention loses about 6 points of detail once the window starts to
   slide in two rollouts out of three (51 of 74); SageAttention2++ never does (0 of 8). A scan of
   24 further prompts, two rollouts each, finds the same kind of drop in about 8% of rollouts with
-  either kind of first chunk (1 and 2 prompts of 24 affected under a rule fixed in advance),
-  against 2 to 4% for SageAttention2++ and for the baseline rerun. So the effect is real and
-  uncommon. In the same scan a few ZenAttention rollouts end with clearly more detail than the
-  baseline (up to +27%), which 8-bit attention shows less often; what these look like is being
-  checked.
+  either kind of first chunk, against 2 to 4% for SageAttention2++ and for the baseline rerun.
+  Where we decoded such a drop, it is visible: at the start of the last chunk the picture turns
+  hazy and grey within a few frames and stays so (one prompt, both rollouts; frame-to-frame change
+  jumps from 2-4 to 13-14 grey levels). VBench does not flag it. A chunk-boundary jump metric finds
+  no such event in ZenAttention's 40 standard prompts and 5 in SageAttention3's.
+- **Rollouts with more detail.** In the same scan some ZenAttention rollouts end with much more
+  latent detail than the baseline (up to +27%). Decoded, these are not noise or flicker but a
+  different evolution of the scene: one keeps a sharp frontal shot and a detailed street where the
+  baseline turns to a blurred back view; another keeps a starry sky the baseline loses. 8-bit
+  attention diverges in the same way less often.
 - **Optional robust layout.** Letting the 8-bit tier cover the whole newest chunk instead of its
   last frame (a constructor argument, no other change) removes most drops on the failing prompt
   (3 of 21 rollouts) at 3.6% more time per call and a 12.6% larger cache. It does not lower the
