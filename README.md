@@ -194,17 +194,30 @@ plus one 14B model. All are built on Wan 2.1 and run with the kernel unchanged.
   <img src="assets/fig_speed_more_light.svg" alt="Self-attention time on Causal-Forcing, Context-Forcing, CausVid and Krea Realtime 14B" width="920">
 </picture>
 
-- **CausVid** (8 prompts, native length): detail +0.0% for SageAttention2++, -0.4% for
-  ZenAttention, -9.4% for SageAttention3.
-- **Causal-Forcing, Context-Forcing** (one minute, 2 prompts each): no confirmed gap to 8-bit
-  attention. Both models are chaotic at this length (on Causal-Forcing two baseline runs differ
-  by more than 10 points in detail), so only SageAttention3's loss is resolved.
+- **Causal-Forcing** (8 prompts, native 5 seconds): detail -0.4% for SageAttention2++, -0.9% for
+  ZenAttention, -17.7% for SageAttention3; no prompt meets the gap criterion. At one minute, beyond
+  the length it was trained for, two baseline runs differ by up to 20 points and nothing but
+  SageAttention3's loss can be resolved.
+- **CausVid** (8 prompts, native 5 seconds): detail +0.0% / -0.4% / -9.4% in the same order; no
+  gap. In its long mode (13 overlapped rollouts, 59 seconds) one prompt of 8 meets the gap
+  criterion while 8-bit attention deviates as much on another.
+- **Context-Forcing** (8 prompts, one minute): two prompts of 8 meet the gap criterion, one high
+  and one low; averaged over prompts ZenAttention is +0.1% and SageAttention2++ -0.9%, with the
+  baseline's own spread at 1.6 points, so the two cannot be separated. This model re-applies the
+  positional rotation to cached keys when its context shifts, so part of the cache is re-quantised
+  (about four group writes per chunk, 4% of the attention time).
 - **Krea Realtime 14B**: runs on a 32 GB card only with part of the weights swapped in from host
   memory. Its cache holds 3 frames, of which 2 are 4-bit, so there is little to gain: 1.09x in
   attention, under 1% of the rollout. One prompt, one run per kernel.
 
-Not applicable: models without a key/value cache (bidirectional Wan, SkyReels-V2) or without
-softmax attention over one (SANA-Video, NOVA).
+Across the models whose baseline is stable enough to resolve it (LongLive-1.3B, Causal-Forcing,
+CausVid), ZenAttention sits 0.3 to 0.5 points of latent detail below 8-bit attention. VBench does
+not register a difference of this size.
+
+Not applicable: SANA-Video (linear attention; its cache is not a set of keys), SkyReels-V2 and
+bidirectional Wan (no key/value cache), NOVA (head dimension 64, cache read once per frame).
+Rolling-Forcing denoises five chunks jointly, 23,400 queries per call against this kernel's limit
+of 5,120, and would keep only about a quarter of its keys in 4 bits.
 
 ### Scope
 
