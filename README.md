@@ -75,8 +75,8 @@ minute (8 prompts) the only cell that separates ZenAttention from the baseline i
 | SageAttention2++ (8-bit attention) | bf16 | re-quantise the whole window | no | yes | same as baseline |
 | 8-bit persistent cache (LightX2V) | 8-bit, written once | none | yes | yes | same as baseline |
 | SageAttention3 (4-bit attention) | bf16 | re-quantise the whole window | no | about the same as 8-bit | collapses |
-| LongLive 2.0 NVFP4 KV cache | 4-bit, written once | de-quantise the whole cache | yes | no, about 8% slower | about 2 points low |
-| **ZenAttention** | 4-bit, written once | none | yes | yes, fastest | close to 8-bit on 1.3B models; between 8-bit and the LongLive cache on 5B |
+| LongLive 2.0 NVFP4 KV cache | 4-bit, written once | de-quantise the whole cache | yes | no, about 8% slower | about 1.6 points below 8-bit |
+| **ZenAttention** | 4-bit, written once | none | yes | yes, fastest | close to 8-bit (0.2 to 0.3 points below on 1.3B models; not separable on 5B) |
 
 ## Head to head with LongLive 2.0
 
@@ -90,7 +90,7 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fig_longlive2_dark.svg">
-  <img src="assets/fig_longlive2_light.svg" alt="ZenAttention against the LongLive 2.0 NVFP4 KV cache: self-attention path 27.3 s against 84.8 s, whole rollout with 4-bit linear layers 36.3 s against 63.7 s and 10.2 GB against 12.4 GB peak memory, detail change -0.8% against -1.9%, cache size 3.23 GiB against 2.72 GiB" width="920">
+  <img src="assets/fig_longlive2_light.svg" alt="ZenAttention against the LongLive 2.0 NVFP4 KV cache: self-attention path 27.3 s against 84.8 s, whole rollout with 4-bit linear layers 36.3 s against 63.7 s and 10.2 GB against 12.4 GB peak memory, detail change -0.7% against -1.6%, cache size 3.23 GiB against 2.72 GiB" width="920">
 </picture>
 
 - **Attention time.** The LongLive 2.0 cache does not make attention faster; it makes it slower.
@@ -103,13 +103,14 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
   same weights and ZenAttention, and peak GPU memory 12.4 GB as shipped against 10.2 GB with
   ZenAttention keeping only its 4-bit records (one run). On four prompts with three runs each,
   neither can be told apart in quality from W4A4 with bf16 attention.
-- **Quality with bf16 weights.** Over eight prompts the LongLive 2.0 cache is 1.9 points below the
-  baseline in detail (lower in 11 of 14 runs), ZenAttention 0.8 points below, SageAttention2++
-  0.2 points above. On the five prompts with repeated runs ZenAttention is 1.9 +- 0.6 points below
-  8-bit attention and level with the LongLive cache (0.4 +- 0.4), so on this model ZenAttention
-  does not match 8-bit attention as closely as on the 1.3B models. One noisy prompt dominates the
-  spread (two baseline runs differ by 10 points there); runs for the three prompts that have only
-  one are in progress.
+- **Quality with bf16 weights.** Eight prompts, two or three runs per kernel and prompt. The
+  LongLive 2.0 cache is 1.8 points below the baseline in detail (lower on all 8 prompts) and
+  1.6 +- 0.7 points below SageAttention2++ (lower on 7 of 8). ZenAttention is 0.7 +- 0.7 points
+  below SageAttention2++ (lower on 5 of 8), which this sample cannot separate from zero, and
+  0.9 +- 0.4 points above the LongLive cache (higher on 7 of 8). The sample resolves differences
+  of about 1.6 points, so a gap as small as the 0.2 to 0.3 points seen on the 1.3B models can
+  neither be seen nor ruled out here. (An earlier interim figure on five prompts, 1.9 points
+  below 8-bit, did not hold up on the full sample.)
 - **Memory.** Both cut the bf16 cache (9.67 GiB) by about three times: 2.72 GiB for the LongLive
   2.0 cache, 3.23 GiB for ZenAttention, which also keeps an 8-bit record of the newest frame.
   Keeping only these records, measured peak GPU memory drops from 22.4 GB to 18.6 GB with bf16
