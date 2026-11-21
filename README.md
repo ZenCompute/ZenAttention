@@ -15,6 +15,11 @@ level of 8-bit attention.
 
 <img src="assets/overview_advantages.png" alt="Left: effective TOPS of one attention call (4.7K queries x 23K keys, RTX 5090): FlashAttention2 183, SageAttention3 432, SageAttention2++ 433, ZenAttention 628 (1.45x). Middle: LongLive-2.0-5B, 64 s of video, denoising time: with bf16 linear layers FlashAttention2 164.6 s, LongLive 2.0 NVFP4 cache 164.8 s, SageAttention2++ 119.8 s, ZenAttention 107.3 s (1.53x); with W4A4 linear layers LongLive 2.0 NVFP4 cache 126.4 s, ZenAttention 68.8 s (1.84x). Right: self-attention speed-up over FlashAttention2 per video, including cache writes, on nine models: 2.4x to 3.5x for ZenAttention" width="920">
 
+The figure's right panel times self-attention including the 4-bit cache writes; for Self-Forcing the
+bf16 and SageAttention3 times come from a separate run and are scaled by that run's SageAttention2++
+time. The table below uses attention-only times: on Self-Forcing ZenAttention is 1.49x faster than
+SageAttention2++ without the cache writes and 1.47x with them.
+
 | Measure | Setting | ZenAttention | Compared with |
 |---|---|---|---|
 | One attention call | Self-Forcing, 18 frames of history | 1.40 ms | 2.12 ms SageAttention2++ (8-bit) |
@@ -87,11 +92,12 @@ Tensors, the slot contract and the limits are documented in `zen_attention/kerne
 - LongLive-1.3B (sink chunk plus recent chunks): [`integrations/longlive.py`](integrations/longlive.py).
 - LongLive-2.0-5B (704x1280, 7040 queries per call): [`integrations/longlive2.py`](integrations/longlive2.py); see also [Head to head with LongLive 2.0](docs/results/longlive2.md).
 - Causal-Forcing, Context-Forcing, CausVid and Krea Realtime 14B (built on Wan 2.1): measured with the kernel unchanged, no glue code in this repository; see [Speed](docs/results/speed.md) and [Quality](docs/results/quality.md).
+- LingBot-World v2 1.3B (camera-controlled world model, Wan 2.1) and ABot-World-0 5B (interactive world model, Wan 2.2): measured with the kernel unchanged, no glue code in this repository; see [Speed](docs/results/speed.md#world-models).
 - Models it does not apply to, and MAGI-1: [Known issues and scope](docs/known_issues.md).
 
 ## Detailed results
 
-- [Speed](docs/results/speed.md): self-attention time on seven models, time of one call, and the whole denoising network on Self-Forcing, LongLive-1.3B and LongLive-2.0-5B.
+- [Speed](docs/results/speed.md): self-attention time on nine models, time of one call, and the whole denoising network on Self-Forcing, LongLive-1.3B and LongLive-2.0-5B.
 - [Memory](docs/results/memory.md): key/value-cache size and peak GPU memory.
 - [Quality](docs/results/quality.md): VBench and latent detail per model, with side-by-side clips and full videos.
 - [Head to head with LongLive 2.0](docs/results/longlive2.md): against LongLive 2.0's own NVFP4 KV cache, with bf16 and with 4-bit linear layers.

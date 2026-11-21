@@ -83,5 +83,18 @@ plus one 14B model. All are built on Wan 2.1 and run with the kernel unchanged.
   memory. Its cache holds 3 frames, of which 2 are 4-bit, so there is little to gain: 1.09x in
   attention, under 1% of the rollout. One prompt, one run per kernel.
 
+## World models
+
+Two world models that keep a write-once cache also run with the kernel unchanged (research harness,
+no glue code in this repository). Self-attention time per rollout, including the 4-bit cache writes:
+
+| Model | Setting | bf16 (FlashAttention2) | SageAttention3 | SageAttention2++ | ZenAttention |
+|---|---|---|---|---|---|
+| LingBot-World v2 1.3B (Wan 2.1, 4-frame chunks, 6032 queries per call) | 32 settings (6 example images x 5-6 seeds), 17-22 chunks | 15.85 s | 7.34 s | 6.53 s | 5.32 s (1.23x vs 8-bit, 2.98x vs bf16) |
+| ABot-World-0 5B (Wan 2.2, 704x1280, 1280 reference tokens) | 2 settings, 60 chunks | 25.87 s | 18.88 s | 13.47 s | 9.81 s (1.37x vs 8-bit, 2.64x vs bf16) |
+
+Quality on LingBot-World is on the [Quality](quality.md#world-models) page; the ABot-World quality run
+is still in progress.
+
 Quality on Causal-Forcing, CausVid and Context-Forcing is on the [Quality](quality.md) page. Models
 the kernel does not apply to are listed in [Known issues and scope](../known_issues.md).

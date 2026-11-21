@@ -111,7 +111,7 @@
 <text x="560.8" y="915.0" font-size="12.5" fill="#f0f6fc">119.8 s  ·  1.00×</text>
 <text x="288" y="945.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention (release glue)</text>
 <path d="M300.0 932.0 h222.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-222.4 z" fill="#199e70"/>
-<text x="534.4" y="945.0" font-size="12.5" fill="#f0f6fc" font-weight="600">107.2 s  ·  1.12×</text>
+<text x="534.4" y="945.0" font-size="12.5" fill="#f0f6fc" font-weight="600">107.3 s  ·  1.12×</text>
 <text x="490.0" y="988" font-size="12" fill="#9198a1" text-anchor="middle">seconds (shorter is better); × relative to SageAttention2++</text>
 <text x="0" y="1012" font-size="11.5" fill="#9198a1">Median of 5 timed runs after a warm-up, one prompt; same memory settings for every path (see text).</text>
 </svg>

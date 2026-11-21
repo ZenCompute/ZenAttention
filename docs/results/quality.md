@@ -12,7 +12,7 @@ Picture quality with a standard benchmark (VBench dimensions that apply to arbit
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../assets/fig_vbench_dark.svg">
-  <img src="../../assets/fig_vbench_light.svg" alt="VBench scores relative to the bf16 baseline for SageAttention2++, ZenAttention and SageAttention3 on Self-Forcing, 24 prompts at 11 seconds and 4 prompts at one minute" width="920">
+  <img src="../../assets/fig_vbench_light.svg" alt="VBench scores relative to the bf16 baseline for SageAttention2++, ZenAttention and SageAttention3 on Self-Forcing, 40 prompts at 11 seconds and 8 prompts at one minute" width="920">
 </picture>
 
 Under a rule fixed before the runs, none of the 21 VBench cells (7 dimensions x whole video, first
@@ -98,3 +98,13 @@ plus one 14B model. All are built on Wan 2.1 and run with the kernel unchanged.
 Across the models whose baseline is stable enough to resolve it (LongLive-1.3B, Causal-Forcing,
 CausVid), ZenAttention sits 0.3 to 0.5 points of latent detail below 8-bit attention. VBench does
 not register a difference of this size.
+
+## World models
+
+- **LingBot-World v2 1.3B** (32 settings: 6 example images x 5-6 seeds, 4 bf16 baseline runs as the
+  reference, one run per kernel): latent detail in the last third +0.75% for SageAttention2++,
+  -0.41% for ZenAttention, -14.1% for SageAttention3, with a baseline spread of 2.24 points. Paired
+  against 8-bit attention, ZenAttention is 1.2 +- 0.4 points lower (25 of 32 settings), a resolved
+  deficit in the same direction as on the Wan 2.1 video models; its mean distance to the bf16
+  baseline equals that of SageAttention2++ (1.9 vs 1.8 points). Norm shows no difference.
+- **ABot-World-0 5B**: quality run in progress.
