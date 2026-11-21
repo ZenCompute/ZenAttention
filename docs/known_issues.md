@@ -11,9 +11,13 @@ All measurements on one RTX 5090 with compiled kernels (no emulation).
   rollouts whose first chunk comes from bf16 attention, the normal way to run the model. Starting
   one of the held-out prompts from an fp32 first chunk instead, ZenAttention loses about 6 points
   of detail once the window starts to slide in two rollouts out of three (51 of 74);
-  SageAttention2++ never does (0 of 8). A scan of 24 further prompts, two rollouts each, finds the
-  same kind of drop in about 8% of rollouts with either kind of first chunk, against 2 to 4% for
-  SageAttention2++ and for the baseline rerun. Where we decoded such a drop, it is visible: at the
+  SageAttention2++ never does (0 of 8). How common such drops are in normal rollouts could not be
+  separated from the baseline's own behaviour: on 128 one-minute rollouts (MovieGen prompts 0-127,
+  one run per kernel) the same drop rule fires for ZenAttention in 14 (10.9%), for SageAttention2++
+  in 11 (8.6%) and for an independent bf16 rerun in 11 (8.6%); paired tests do not separate
+  ZenAttention from either (p = 0.65 and 0.66). An earlier 24-prompt scan reported 2 to 4% for the
+  baseline; that figure came from a rerun that is part of the reference average and is therefore
+  biased low, and is withdrawn. Where we decoded such a drop, it is visible: at the
   start of the last chunk the picture turns hazy and grey within a few frames and stays so (one
   prompt, both rollouts; frame-to-frame change jumps from 2-4 to 13-14 grey levels). VBench does
   not flag it. A chunk-boundary jump metric finds no such event in ZenAttention's 40 standard
