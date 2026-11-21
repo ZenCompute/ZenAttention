@@ -44,6 +44,29 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
   of about 1.6 points, so a gap as small as the 0.2 to 0.3 points seen on the 1.3B models can
   neither be seen nor ruled out here. (An earlier interim figure on five prompts, 1.9 points
   below 8-bit, did not hold up on the full sample.)
+- **Quality under LongLive 2.0's own long-video protocol.** The LongLive 2.0 paper evaluates long
+  videos at 60 s with VBench-Long on MovieGen prompts. Same protocol here: 32 MovieGen prompts,
+  60-second videos at 704x1280, one run per path, bf16 weights. Under a rule fixed before the runs
+  no VBench-Long dimension separates ZenAttention from bf16 attention or from SageAttention2++, and
+  none separates LongLive 2.0's cache from bf16 either; SageAttention3 (8 prompts) is lower in
+  subject consistency, background consistency and imaging quality. The differences that remain are
+  tenths of a point (bootstrap 95% intervals over prompts): the LongLive 2.0 cache as shipped is
+  0.24 [0.06, 0.45] below bf16 in subject consistency and 0.04 [0.005, 0.08] in motion smoothness;
+  ZenAttention's intervals against bf16 all include zero; ZenAttention is above the shipped cache
+  by 0.29 [0.12, 0.48] in subject consistency, 0.14 [0.02, 0.28] in background consistency and
+  0.07 [0.01, 0.12] in motion smoothness. Dataset scores:
+
+  | 60 s, 32 prompts | subject | background | motion | dynamic | aesthetic | imaging |
+  |---|---|---|---|---|---|---|
+  | bf16 attention | 98.05 | 97.19 | 99.07 | 56.3 | 58.7 | 68.1 |
+  | bf16 attention, rerun with a small perturbation | 97.91 | 97.14 | 98.99 | 56.0 | 59.1 | 68.3 |
+  | SageAttention2++ (8-bit) | 98.01 | 97.22 | 99.03 | 50.6 | 58.1 | 68.0 |
+  | LongLive 2.0 NVFP4 KV cache (as shipped) | 97.81 | 97.07 | 99.03 | 55.4 | 58.4 | 68.5 |
+  | ZenAttention | 98.10 | 97.22 | 99.09 | 52.2 | 59.2 | 68.5 |
+
+  Dynamic degree is a per-video yes/no score and moves by 6 to 10 points between reruns. The
+  absolute levels are not comparable with the table in the LongLive 2.0 paper, whose prompt set
+  and sample count are not stated.
 - **Memory.** Both cut the bf16 cache (9.67 GiB) by about three times: 2.72 GiB for the LongLive
   2.0 cache, 3.23 GiB for ZenAttention, which also keeps an 8-bit record of the newest frame. With
   LongLive 2.0's inference script and the same settings for every path, peak memory allocated
