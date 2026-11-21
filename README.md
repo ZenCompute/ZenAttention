@@ -43,7 +43,8 @@ A finished chunk is quantised to NVFP4 once and written to a ring cache, togethe
 statistics per key that the corrections need; sliding the window moves an index and nothing is
 re-quantised. Each call quantises only its queries. The newest history frame and the current chunk
 use 8-bit operands, older frames 4-bit operands read from the cache as stored. The biases that
-4-bit operands introduce are corrected inside the FP4 matrix product, and both tiers update one
+4-bit operands introduce are corrected with one fused multiply-add per score after the FP4 matrix
+product, from statistics stored with the cache, and both tiers update one
 online softmax in one kernel, with each row divided by the sum of its rounded weights.
 [Method](docs/method.md) lists the corrections and explains why the newest frame needs 8 bits;
 [Related work](docs/related_work.md) gives the origin of each ingredient.
