@@ -2,7 +2,8 @@
 
 ZenAttention is assembled from ingredients that exist in the quantisation and KV-cache literature.
 This page lists, per ingredient, the earlier work we know of. arXiv identifiers are given where the
-work is on arXiv. None of the ingredients below is claimed as a new mechanism.
+work is on arXiv. None of the ingredients below is claimed as a new mechanism. Back to the
+[README](../README.md).
 
 ## Low-bit attention kernels
 
