@@ -51,16 +51,18 @@ The cache has `slots` chunk slots, numbered from 0.  The caller owns the mapping
 Limits of this binary
 ---------------------
   head_dim        128
-  queries/call    at most MAX_QUERIES = 5120
+  queries/call    at most MAX_QUERIES = 7168 (56 groups of 128; LongLive-2.0-5B issues 7040)
   slots           at most MAX_SLOTS = 8 (history of up to 8 chunks; the current chunk needs no slot)
   batch           1
   frame_len       any positive number of tokens (frames are padded internally to a multiple of 64)
   device          compute capability 12.0; versions in `_bin/BUILD_INFO.txt`
   threads         one call at a time per process (the per-call scratch memory is shared by all caches)
 
-The geometry exercised in model rollouts is 12 heads with chunks of 3 frames of 1560 tokens.  Other
-geometries (frame lengths from 37 to 1560 tokens, 1 to 5 frames per chunk, 2 to 16 heads, current
-chunks and query counts that change between calls) were checked call by call against the reference.
+The geometries exercised in model rollouts are 12 heads with chunks of 3 frames of 1560 tokens
+(Self-Forcing, LongLive-1.3B) and 24 heads with chunks of 8 frames of 880 tokens, 7040 queries per
+call (LongLive-2.0-5B).  Other geometries (frame lengths from 37 to 1560 tokens, 1 to 5 frames per
+chunk, 2 to 16 heads, current chunks and query counts that change between calls) were checked call
+by call against the reference.
 
 The rounding of the 4-bit attention weights is dithered with a fixed pseudo-random table derived from
 `seed`.  Calls are deterministic: the same inputs and seed give the same bits.  Use a different seed
@@ -74,7 +76,7 @@ import torch
 
 from .reference import dither_table
 
-MAX_QUERIES = 5120
+MAX_QUERIES = 7168
 MAX_SLOTS = 8
 HEAD_DIM = 128
 

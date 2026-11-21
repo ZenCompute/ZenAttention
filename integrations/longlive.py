@@ -27,8 +27,8 @@ pipeline's allocation of the window in place, unused.
 
 Scope: single-prompt inference (`pipeline/causal_inference.py`) with batch size 1.  The KV re-cache
 of the interactive pipeline (prompt switch) rewrites chunks that are already cached and is not
-supported; the replacement raises if it is asked to recompute.  LongLive-2.0-5B issues 7040 queries
-per call, more than this binary accepts (5120).
+supported; the replacement raises if it is asked to recompute.  LongLive-2.0-5B (`LongLive2.0/`,
+whose attention forward has another signature) has its own glue, `integrations/longlive2.py`.
 """
 import math
 import types

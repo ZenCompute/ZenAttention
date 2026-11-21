@@ -28,11 +28,11 @@ compiled kernels, each pair measured in the same run):
   <img src="assets/fig_speedup_light.svg" alt="ZenAttention self-attention speed relative to SageAttention2++: 1.49x on Self-Forcing, 1.48x on Causal-Forcing, 1.42x on Context-Forcing, 1.50x on CausVid, 1.35x on LongLive-1.3B, 1.24x on LongLive-2.0-5B, 1.09x on Krea Realtime 14B" width="920">
 </picture>
 
-Whole denoising network with the model's own (upstream) pipeline, only the attention swapped, on Self-Forcing and LongLive-1.3B:
+Whole denoising network with the model's own (upstream) pipeline, only the attention swapped, on Self-Forcing, LongLive-1.3B and LongLive-2.0-5B:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fig_e2e_dark.svg">
-  <img src="assets/fig_e2e_light.svg" alt="End-to-end denoising time. Self-Forcing at one minute: bf16 98.8 s, SageAttention2++ 63.0 s, ZenAttention 52.2 s (1.21x faster than 8-bit, 1.89x faster than bf16). LongLive-1.3B at one minute: bf16 87.8 s, SageAttention2++ 69.3 s, ZenAttention 60.7 s (1.14x, 1.45x)" width="920">
+  <img src="assets/fig_e2e_light.svg" alt="End-to-end denoising time. Self-Forcing at one minute: bf16 98.8 s, SageAttention2++ 63.0 s, ZenAttention 52.2 s (1.21x faster than 8-bit, 1.89x faster than bf16). LongLive-1.3B at one minute: bf16 87.8 s, SageAttention2++ 69.3 s, ZenAttention 60.7 s (1.14x, 1.45x). LongLive-2.0-5B, 64 s: bf16 164.6 s, LongLive 2.0 NVFP4 KV cache 164.8 s, SageAttention2++ 119.8 s, ZenAttention 107.3 s (1.12x, 1.53x)" width="920">
 </picture>
 
 The end-to-end gain over 8-bit attention grows with video length (1.10x, 1.18x, 1.21x) because the cache
@@ -40,7 +40,11 @@ fills up and attention takes a larger share of the time. Of the 10.8 s saved at 
 come from the kernel and 2 to 3 s from replacing the pipeline's own cache handling (it copies and shifts
 the whole bf16 cache when the window is full). Including VAE decoding, the gain is 1.06x, 1.10x and
 1.12x over 8-bit and 1.30x, 1.45x and 1.52x over bf16. On LongLive-1.3B, whose attention takes a
-smaller share of the time, the one-minute gain is 1.14x over 8-bit and 1.45x over bf16.
+smaller share of the time, the one-minute gain is 1.14x over 8-bit and 1.45x over bf16. On
+LongLive-2.0-5B (64 s of video) it is 1.12x over 8-bit and 1.53x over bf16, while LongLive 2.0's own
+NVFP4 KV cache runs exactly as long as bf16. These timings, and all 1.3B speed numbers in this
+README, were taken with the previous binary build; the current one accepts up to 7168 queries per call
+and gives identical outputs, at about 0.5% more time per call on the 1.3B models.
 
 Self-attention time by kernel on the three main models:
 
@@ -76,7 +80,7 @@ minute (8 prompts) the only cell that separates ZenAttention from the baseline i
 | SageAttention2++ (8-bit attention) | bf16 | re-quantise the whole window | no | yes | same as baseline |
 | 8-bit persistent cache (LightX2V) | 8-bit, written once | none | yes | yes | same as baseline |
 | SageAttention3 (4-bit attention) | bf16 | re-quantise the whole window | no | about the same as 8-bit | collapses |
-| LongLive 2.0 NVFP4 KV cache | 4-bit, written once | de-quantise the whole cache | yes | no, about 8% slower | about 1.6 points below 8-bit |
+| LongLive 2.0 NVFP4 KV cache | 4-bit, written once | de-quantise the whole cache | yes | no (attention about 8% slower; whole network as slow as bf16) | about 1.6 points below 8-bit |
 | **ZenAttention** | 4-bit, written once | none | yes | yes, fastest | close to 8-bit (0.2 to 0.3 points below on 1.3B models; not separable on 5B) |
 
 ## Head to head with LongLive 2.0
@@ -91,7 +95,7 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/fig_longlive2_dark.svg">
-  <img src="assets/fig_longlive2_light.svg" alt="ZenAttention against the LongLive 2.0 NVFP4 KV cache: self-attention path 27.3 s against 84.8 s, whole rollout with 4-bit linear layers 36.3 s against 63.7 s and 10.2 GB against 12.4 GB peak memory, detail change -0.7% against -1.6%, cache size 3.23 GiB against 2.72 GiB" width="920">
+  <img src="assets/fig_longlive2_light.svg" alt="ZenAttention against the LongLive 2.0 NVFP4 KV cache: self-attention path 27.3 s against 84.8 s, whole model with 4-bit linear layers 68.8 s against 126.4 s with the same peak memory (11.0 against 10.9 GiB), detail change -0.7% against -1.6%, cache size 3.23 GiB against 2.72 GiB" width="920">
 </picture>
 
 - **Attention time.** The LongLive 2.0 cache does not make attention faster; it makes it slower.
@@ -99,11 +103,14 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
   de-quantising 3.5 s, quantising 2.4 s) against 78.7 s for plain bf16, 33.5 s for
   SageAttention2++ and 27.3 s for ZenAttention.
 - **The whole model in 4 bits.** LongLive 2.0 also ships 4-bit linear layers (W4A4), which run as
-  native FP4 matrix products on this GPU. With those weights attention becomes 62% of the
-  denoising time, so the attention kernel decides the total: 63.7 s as shipped, 36.3 s with the
-  same weights and ZenAttention, and peak GPU memory 12.4 GB as shipped against 10.2 GB with
-  ZenAttention keeping only its 4-bit records (one run). On four prompts with three runs each,
-  neither can be told apart in quality from W4A4 with bf16 attention.
+  native FP4 matrix products on this GPU. With those weights attention dominates the denoising
+  time, so the attention kernel decides the total. With LongLive 2.0's own inference script, 64 s
+  of video, one prompt, median of 5 runs: 126.4 s as shipped, 68.8 s with the same weights and
+  ZenAttention (1.84x). Peak memory is the same for both (10.9 and 11.0 GiB while denoising). An
+  earlier one-run figure of 12.4 GB against 10.2 GB came from the shipped script also allocating a
+  cache for the unconditional branch, which is not used at guidance 1; it was not a property of
+  either attention. On four prompts with three runs each, neither can be told apart in quality from
+  W4A4 with bf16 attention.
 - **Quality with bf16 weights.** Eight prompts, two or three runs per kernel and prompt. The
   LongLive 2.0 cache is 1.8 points below the baseline in detail (lower on all 8 prompts) and
   1.6 +- 0.7 points below SageAttention2++ (lower on 7 of 8). ZenAttention is 0.7 +- 0.7 points
@@ -113,12 +120,12 @@ Both on LongLive-2.0-5B, 704x1280, 32-frame window, same prompts and seeds:
   neither be seen nor ruled out here. (An earlier interim figure on five prompts, 1.9 points
   below 8-bit, did not hold up on the full sample.)
 - **Memory.** Both cut the bf16 cache (9.67 GiB) by about three times: 2.72 GiB for the LongLive
-  2.0 cache, 3.23 GiB for ZenAttention, which also keeps an 8-bit record of the newest frame.
-  Keeping only these records, measured peak GPU memory drops from 22.4 GB to 18.6 GB with bf16
-  weights, and windows of 48 and 64 frames fit in 32 GB (19.3 GB and 20.9 GB) where the bf16
-  cache does not. These are peaks of memory allocated through PyTorch, measured with a kernel build
-  that also reserved about 3.3 GiB of device memory outside PyTorch; the current build does not
-  (see *Peak memory, whole pipeline* under Self-Forcing).
+  2.0 cache, 3.23 GiB for ZenAttention, which also keeps an 8-bit record of the newest frame. With
+  LongLive 2.0's inference script and the same settings for every path, peak memory allocated
+  through PyTorch while denoising is 24.3 GiB with the bf16 cache, 17.4 GiB with the LongLive 2.0
+  cache and 17.5 GiB with ZenAttention: the two 4-bit caches give the same peak. In our own harness
+  windows of 48 and 64 frames fit in 32 GB with ZenAttention (19.3 GB and 20.9 GB) where the bf16
+  cache does not.
 
 ![LongLive-2.0-5B, second prompt](assets/longlive2_5b_goldrush.gif)
 
@@ -131,8 +138,12 @@ How to read this comparison:
   baseline's own spread reaches 3 to 6 points and neither method can be told apart from it.
 - LongLive 2.0's quantiser was built with its compiled CUDA backend for the timings; with its
   reference backend quantising alone takes longer than the attention.
-- LongLive-2.0-5B needs 7040 queries per call; it was measured with a wider build of the kernel
-  than the binary in this repository (see *Requirements*).
+- LongLive-2.0-5B needs 7040 queries per call. The binary in this repository accepts up to 7168;
+  on 5B calls it gives the same bits as the wider development build some measurements above used.
+- Settings needed to run LongLive 2.0's script on a 32 GB card, applied to every path in the timing
+  and memory numbers: T5 on the CPU (the script's own low-memory weight streaming), no key/value
+  cache for the unconditional branch (guidance 1), the caches released before the final VAE decode,
+  and the decode streamed to host memory (same pixels).
 
 ## Results by model
 
@@ -225,7 +236,9 @@ Full one-minute videos: [reading on a cloud](assets/longlive_1.3b_reading.mp4),
 
 See *Head to head with LongLive 2.0* above. Against the generic kernels on this model:
 SageAttention2++ 68.8 s, SageAttention3 65.0 s with 10 points less detail, ZenAttention 55.6 s
-for a 128-second video.
+of self-attention for a 128-second video. Whole denoising network with LongLive 2.0's own script
+and `integrations/longlive2.py` (64 s of video): 107.3 s against 119.8 s for SageAttention2++ and
+164.6 s for bf16.
 
 ### More streaming models
 
@@ -299,7 +312,7 @@ Each ingredient has precedents in the quantisation and LLM KV-cache literature; 
 | `zen_attention/kernel.py` | Python interface to the prebuilt CUDA kernel |
 | `zen_attention/_bin/` | Prebuilt kernel binary (see *Requirements*) |
 | `zen_attention/reference.py` | Readable PyTorch reference of the operator (slow; for study and for checking outputs) |
-| `integrations/` | Glue code for Self-Forcing and LongLive |
+| `integrations/` | Glue code for Self-Forcing, LongLive-1.3B (`longlive.py`) and LongLive 2.0 (`longlive2.py`); usage in each file's docstring |
 | `examples/` | Install check and micro-benchmark |
 | `docs/related_work.md` | Where each ingredient of the method comes from |
 | `assets/` | Charts, side-by-side clips and full videos used above |
@@ -315,9 +328,9 @@ outputs, not for full rollouts.
 - GPU with FP4 tensor-core support (compute capability 12.0: RTX 50 series). Tested on RTX 5090.
 - Linux x86-64, Python 3.10, PyTorch and CUDA runtime versions as listed in `zen_attention/_bin/BUILD_INFO.txt`.
   The binary is tied to that exact PyTorch build.
-- Limits of this binary: head dimension 128, batch size 1, at most 5120 queries per call and 8
-  cached chunks. Self-Forcing and LongLive-1.3B fit. LongLive-2.0-5B at 704x1280 needs 7040
-  queries per call; its numbers above were measured with a wider build that is not included yet.
+- Limits of this binary: head dimension 128, batch size 1, at most 7168 queries per call and 8
+  cached chunks. Self-Forcing, LongLive-1.3B and LongLive-2.0-5B (7040 queries per call at
+  704x1280) fit.
 
 ## License
 
