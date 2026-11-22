@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -8 944 646" width="944" height="646" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="KV-cache size and peak GPU memory">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -20 968 670" width="968" height="670" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="KV-cache size and peak GPU memory">
+<rect x="-24" y="-20" width="968" height="670" rx="8" fill="#0d1117"/>
 <rect x="0" y="2" width="12" height="12" rx="2" fill="#6e7681"/>
 <text x="18" y="13" font-size="12.5" fill="#9198a1">16-bit baseline</text>
 <rect x="148.0" y="2" width="12" height="12" rx="2" fill="#3987e5"/>
