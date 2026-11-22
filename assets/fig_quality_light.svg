@@ -1,81 +1,217 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -8 944 646" width="944" height="646" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Change of latent detail relative to the bf16 baseline">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -8 944 1766" width="944" height="1766" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="Change of latent detail relative to the bf16 baseline on nine models">
 <rect x="0" y="2" width="12" height="12" rx="2" fill="#2a78d6"/>
 <text x="18" y="13" font-size="12.5" fill="#59636e">8-bit attention</text>
 <rect x="148.0" y="2" width="12" height="12" rx="2" fill="#eb6834"/>
 <text x="166.0" y="13" font-size="12.5" fill="#59636e">other 4-bit approach</text>
 <rect x="332.0" y="2" width="12" height="12" rx="2" fill="#1baf7a"/>
 <text x="350.0" y="13" font-size="12.5" fill="#59636e">ZenAttention</text>
-<text x="0" y="54" font-size="14" font-weight="600" fill="#1f2328">LongLive-1.3B — last 30 s of a one-minute rollout, 8 prompts × 2 runs</text>
+<text x="0" y="54" font-size="14" font-weight="600" fill="#1f2328">Self-Forcing 1.3B — 11-second videos, 946 VBench prompts, whole video</text>
 <line x1="300.0" y1="66" x2="300.0" y2="158" stroke="#d1d9e0" stroke-width="1"/>
-<text x="300.0" y="173" font-size="11.5" fill="#59636e" text-anchor="middle">-16</text>
-<line x1="384.4" y1="66" x2="384.4" y2="158" stroke="#d1d9e0" stroke-width="1"/>
-<text x="384.4" y="173" font-size="11.5" fill="#59636e" text-anchor="middle">-12</text>
-<line x1="468.9" y1="66" x2="468.9" y2="158" stroke="#d1d9e0" stroke-width="1"/>
-<text x="468.9" y="173" font-size="11.5" fill="#59636e" text-anchor="middle">-8</text>
-<line x1="553.3" y1="66" x2="553.3" y2="158" stroke="#d1d9e0" stroke-width="1"/>
-<text x="553.3" y="173" font-size="11.5" fill="#59636e" text-anchor="middle">-4</text>
-<line x1="637.8" y1="66" x2="637.8" y2="158" stroke="#d1d9e0" stroke-width="1"/>
-<text x="637.8" y="173" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
-<rect x="634.8" y="66" width="5.9" height="92" fill="#59636e" opacity="0.28"/>
+<text x="300.0" y="173" font-size="11.5" fill="#59636e" text-anchor="middle">-20</text>
+<line x1="386.4" y1="66" x2="386.4" y2="158" stroke="#d1d9e0" stroke-width="1"/>
+<text x="386.4" y="173" font-size="11.5" fill="#59636e" text-anchor="middle">-15</text>
+<line x1="472.7" y1="66" x2="472.7" y2="158" stroke="#d1d9e0" stroke-width="1"/>
+<text x="472.7" y="173" font-size="11.5" fill="#59636e" text-anchor="middle">-10</text>
+<line x1="559.1" y1="66" x2="559.1" y2="158" stroke="#d1d9e0" stroke-width="1"/>
+<text x="559.1" y="173" font-size="11.5" fill="#59636e" text-anchor="middle">-5</text>
+<line x1="645.5" y1="66" x2="645.5" y2="158" stroke="#d1d9e0" stroke-width="1"/>
+<text x="645.5" y="173" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
 <text x="288" y="87.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
-<path d="M637.8 74.0 h-1.5 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h1.5 z" fill="#2a78d6"/>
-<text x="647.8" y="87.0" font-size="12.5" fill="#1f2328">−0.26</text>
+<path d="M645.5 74.0 h-0.0 a2.9363636363636942 2.9363636363636942 0 0 0 -2.9363636363636942 2.9363636363636942 v12.127272727272612 a2.9363636363636942 2.9363636363636942 0 0 0 2.9363636363636942 2.9363636363636942 h0.0 z" fill="#2a78d6"/>
+<text x="655.5" y="87.0" font-size="12.5" fill="#1f2328">−0.17</text>
 <text x="288" y="117.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
-<path d="M637.8 104.0 h-8.7 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h8.7 z" fill="#1baf7a"/>
-<text x="647.8" y="117.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.60</text>
-<text x="288" y="147.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
-<path d="M637.8 134.0 h-312.5 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h312.5 z" fill="#eb6834"/>
-<text x="647.8" y="147.0" font-size="12.5" fill="#1f2328">−14.99</text>
-<line x1="637.8" y1="64" x2="637.8" y2="158" stroke="#59636e" stroke-width="1.2"/>
+<path d="M645.5 104.0 h-0.3 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h0.3 z" fill="#1baf7a"/>
+<text x="655.5" y="117.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.25</text>
+<text x="288" y="147.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit), 128 prompts</text>
+<path d="M645.5 134.0 h-327.1 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h327.1 z" fill="#eb6834"/>
+<text x="655.5" y="147.0" font-size="12.5" fill="#1f2328">−19.2</text>
+<line x1="645.5" y1="64" x2="645.5" y2="158" stroke="#59636e" stroke-width="1.2"/>
 <text x="490.0" y="190" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, % (closer to 0 is better)</text>
-<text x="0" y="238" font-size="14" font-weight="600" fill="#1f2328">CausVid — native length, 8 prompts</text>
+<text x="0" y="238" font-size="14" font-weight="600" fill="#1f2328">Self-Forcing 1.3B — one-minute videos, 128 MovieGen prompts, whole video</text>
 <line x1="300.0" y1="250" x2="300.0" y2="342" stroke="#d1d9e0" stroke-width="1"/>
-<text x="300.0" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">-16</text>
-<line x1="384.4" y1="250" x2="384.4" y2="342" stroke="#d1d9e0" stroke-width="1"/>
-<text x="384.4" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">-12</text>
-<line x1="468.9" y1="250" x2="468.9" y2="342" stroke="#d1d9e0" stroke-width="1"/>
-<text x="468.9" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">-8</text>
-<line x1="553.3" y1="250" x2="553.3" y2="342" stroke="#d1d9e0" stroke-width="1"/>
-<text x="553.3" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">-4</text>
-<line x1="637.8" y1="250" x2="637.8" y2="342" stroke="#d1d9e0" stroke-width="1"/>
-<text x="637.8" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
-<rect x="636.7" y="250" width="2.1" height="92" fill="#59636e" opacity="0.28"/>
+<text x="300.0" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">-30</text>
+<line x1="359.4" y1="250" x2="359.4" y2="342" stroke="#d1d9e0" stroke-width="1"/>
+<text x="359.4" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">-25</text>
+<line x1="418.8" y1="250" x2="418.8" y2="342" stroke="#d1d9e0" stroke-width="1"/>
+<text x="418.8" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">-20</text>
+<line x1="478.1" y1="250" x2="478.1" y2="342" stroke="#d1d9e0" stroke-width="1"/>
+<text x="478.1" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">-15</text>
+<line x1="537.5" y1="250" x2="537.5" y2="342" stroke="#d1d9e0" stroke-width="1"/>
+<text x="537.5" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">-10</text>
+<line x1="596.9" y1="250" x2="596.9" y2="342" stroke="#d1d9e0" stroke-width="1"/>
+<text x="596.9" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">-5</text>
+<line x1="656.2" y1="250" x2="656.2" y2="342" stroke="#d1d9e0" stroke-width="1"/>
+<text x="656.2" y="357" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<rect x="619.2" y="250" width="60.8" height="92" fill="#59636e" opacity="0.28"/>
 <text x="288" y="271.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
-<path d="M637.8 258.0 h0.0 a0.2111111111109949 0.2111111111109949 0 0 1 0.2111111111109949 0.2111111111109949 v17.57777777777801 a0.2111111111109949 0.2111111111109949 0 0 1 -0.2111111111109949 0.2111111111109949 h-0.0 z" fill="#2a78d6"/>
-<text x="646.0" y="271.0" font-size="12.5" fill="#1f2328">+0.01</text>
+<path d="M656.2 258.0 h-3.1 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h3.1 z" fill="#2a78d6"/>
+<text x="666.2" y="271.0" font-size="12.5" fill="#1f2328">−0.60</text>
 <text x="288" y="301.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
-<path d="M637.8 288.0 h-4.4 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h4.4 z" fill="#1baf7a"/>
-<text x="647.8" y="301.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.40</text>
-<text x="288" y="331.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
-<path d="M637.8 318.0 h-195.1 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h195.1 z" fill="#eb6834"/>
-<text x="647.8" y="331.0" font-size="12.5" fill="#1f2328">−9.43</text>
-<line x1="637.8" y1="248" x2="637.8" y2="342" stroke="#59636e" stroke-width="1.2"/>
-<text x="490.0" y="374" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, %</text>
-<text x="0" y="422" font-size="14" font-weight="600" fill="#1f2328">LongLive-2.0-5B — chunks 8 to 23, 8 prompts × 2 to 3 runs</text>
-<line x1="300.0" y1="434" x2="300.0" y2="556" stroke="#d1d9e0" stroke-width="1"/>
-<text x="300.0" y="571" font-size="11.5" fill="#59636e" text-anchor="middle">-16</text>
-<line x1="384.4" y1="434" x2="384.4" y2="556" stroke="#d1d9e0" stroke-width="1"/>
-<text x="384.4" y="571" font-size="11.5" fill="#59636e" text-anchor="middle">-12</text>
-<line x1="468.9" y1="434" x2="468.9" y2="556" stroke="#d1d9e0" stroke-width="1"/>
-<text x="468.9" y="571" font-size="11.5" fill="#59636e" text-anchor="middle">-8</text>
-<line x1="553.3" y1="434" x2="553.3" y2="556" stroke="#d1d9e0" stroke-width="1"/>
-<text x="553.3" y="571" font-size="11.5" fill="#59636e" text-anchor="middle">-4</text>
-<line x1="637.8" y1="434" x2="637.8" y2="556" stroke="#d1d9e0" stroke-width="1"/>
-<text x="637.8" y="571" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
-<rect x="612.4" y="434" width="50.7" height="122" fill="#59636e" opacity="0.28"/>
+<path d="M656.2 288.0 h0.0 a0.23749999999995453 0.23749999999995453 0 0 1 0.23749999999995453 0.23749999999995453 v17.52500000000009 a0.23749999999995453 0.23749999999995453 0 0 1 -0.23749999999995453 0.23749999999995453 h-0.0 z" fill="#1baf7a"/>
+<text x="664.5" y="301.0" font-size="12.5" fill="#1f2328" font-weight="600">+0.02</text>
+<text x="288" y="331.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit), 32 prompts</text>
+<path d="M656.2 318.0 h-327.3 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h327.3 z" fill="#eb6834"/>
+<text x="666.2" y="331.0" font-size="12.5" fill="#1f2328">−27.9</text>
+<line x1="656.2" y1="248" x2="656.2" y2="342" stroke="#59636e" stroke-width="1.2"/>
+<text x="490.0" y="374" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, % (closer to 0 is better)</text>
+<text x="0" y="422" font-size="14" font-weight="600" fill="#1f2328">LongLive-1.3B — last 30 s of a one-minute rollout, 8 prompts × 2 runs</text>
+<line x1="300.0" y1="434" x2="300.0" y2="526" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">-20</text>
+<line x1="386.4" y1="434" x2="386.4" y2="526" stroke="#d1d9e0" stroke-width="1"/>
+<text x="386.4" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">-15</text>
+<line x1="472.7" y1="434" x2="472.7" y2="526" stroke="#d1d9e0" stroke-width="1"/>
+<text x="472.7" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">-10</text>
+<line x1="559.1" y1="434" x2="559.1" y2="526" stroke="#d1d9e0" stroke-width="1"/>
+<text x="559.1" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">-5</text>
+<line x1="645.5" y1="434" x2="645.5" y2="526" stroke="#d1d9e0" stroke-width="1"/>
+<text x="645.5" y="541" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<rect x="643.0" y="434" width="4.8" height="92" fill="#59636e" opacity="0.28"/>
 <text x="288" y="455.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
-<path d="M637.8 442.0 h-0.0 a0.42222222222221717 0.42222222222221717 0 0 0 -0.42222222222221717 0.42222222222221717 v17.155555555555566 a0.42222222222221717 0.42222222222221717 0 0 0 0.42222222222221717 0.42222222222221717 h0.0 z" fill="#2a78d6"/>
-<text x="647.8" y="455.0" font-size="12.5" fill="#1f2328">−0.02</text>
+<path d="M645.5 442.0 h-0.5 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h0.5 z" fill="#2a78d6"/>
+<text x="655.5" y="455.0" font-size="12.5" fill="#1f2328">−0.26</text>
 <text x="288" y="485.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
-<path d="M637.8 472.0 h-11.0 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h11.0 z" fill="#1baf7a"/>
-<text x="647.8" y="485.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.71</text>
-<text x="288" y="515.0" font-size="13" fill="#1f2328" text-anchor="end">LongLive 2.0 NVFP4 KV cache</text>
-<path d="M637.8 502.0 h-30.2 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h30.2 z" fill="#eb6834"/>
-<text x="647.8" y="515.0" font-size="12.5" fill="#1f2328">−1.62</text>
-<text x="288" y="545.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
-<path d="M637.8 532.0 h-221.0 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h221.0 z" fill="#eb6834"/>
-<text x="647.8" y="545.0" font-size="12.5" fill="#1f2328">−10.66</text>
-<line x1="637.8" y1="432" x2="637.8" y2="556" stroke="#59636e" stroke-width="1.2"/>
-<text x="490.0" y="588" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, %</text>
-<text x="0" y="612" font-size="11.5" fill="#59636e">Grey band at zero: half the difference between two baseline runs (mean over prompts).</text>
+<path d="M645.5 472.0 h-6.4 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h6.4 z" fill="#1baf7a"/>
+<text x="655.5" y="485.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.60</text>
+<text x="288" y="515.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
+<path d="M645.5 502.0 h-254.9 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h254.9 z" fill="#eb6834"/>
+<text x="655.5" y="515.0" font-size="12.5" fill="#1f2328">−15.0</text>
+<line x1="645.5" y1="432" x2="645.5" y2="526" stroke="#59636e" stroke-width="1.2"/>
+<text x="490.0" y="558" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, % (closer to 0 is better)</text>
+<text x="0" y="606" font-size="14" font-weight="600" fill="#1f2328">LongLive-2.0-5B — chunks 8 to 23, 8 prompts × 2 to 3 runs</text>
+<line x1="300.0" y1="618" x2="300.0" y2="740" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="755" font-size="11.5" fill="#59636e" text-anchor="middle">-12</text>
+<line x1="408.6" y1="618" x2="408.6" y2="740" stroke="#d1d9e0" stroke-width="1"/>
+<text x="408.6" y="755" font-size="11.5" fill="#59636e" text-anchor="middle">-8</text>
+<line x1="517.1" y1="618" x2="517.1" y2="740" stroke="#d1d9e0" stroke-width="1"/>
+<text x="517.1" y="755" font-size="11.5" fill="#59636e" text-anchor="middle">-4</text>
+<line x1="625.7" y1="618" x2="625.7" y2="740" stroke="#d1d9e0" stroke-width="1"/>
+<text x="625.7" y="755" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<rect x="593.1" y="618" width="65.1" height="122" fill="#59636e" opacity="0.28"/>
+<text x="288" y="639.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M625.7 626.0 h-0.0 a0.5428571428572013 0.5428571428572013 0 0 0 -0.5428571428572013 0.5428571428572013 v16.914285714285597 a0.5428571428572013 0.5428571428572013 0 0 0 0.5428571428572013 0.5428571428572013 h0.0 z" fill="#2a78d6"/>
+<text x="635.7" y="639.0" font-size="12.5" fill="#1f2328">−0.02</text>
+<text x="288" y="669.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M625.7 656.0 h-15.3 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h15.3 z" fill="#1baf7a"/>
+<text x="635.7" y="669.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.71</text>
+<text x="288" y="699.0" font-size="13" fill="#1f2328" text-anchor="end">LongLive 2.0 NVFP4 KV cache</text>
+<path d="M625.7 686.0 h-40.0 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h40.0 z" fill="#eb6834"/>
+<text x="635.7" y="699.0" font-size="12.5" fill="#1f2328">−1.62</text>
+<text x="288" y="729.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
+<path d="M625.7 716.0 h-285.3 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h285.3 z" fill="#eb6834"/>
+<text x="635.7" y="729.0" font-size="12.5" fill="#1f2328">−10.7</text>
+<line x1="625.7" y1="616" x2="625.7" y2="740" stroke="#59636e" stroke-width="1.2"/>
+<text x="490.0" y="772" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, % (closer to 0 is better)</text>
+<text x="0" y="820" font-size="14" font-weight="600" fill="#1f2328">Causal-Forcing 1.3B — native 5 s, 32 prompts, whole video</text>
+<line x1="300.0" y1="832" x2="300.0" y2="924" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="939" font-size="11.5" fill="#59636e" text-anchor="middle">-20</text>
+<line x1="386.4" y1="832" x2="386.4" y2="924" stroke="#d1d9e0" stroke-width="1"/>
+<text x="386.4" y="939" font-size="11.5" fill="#59636e" text-anchor="middle">-15</text>
+<line x1="472.7" y1="832" x2="472.7" y2="924" stroke="#d1d9e0" stroke-width="1"/>
+<text x="472.7" y="939" font-size="11.5" fill="#59636e" text-anchor="middle">-10</text>
+<line x1="559.1" y1="832" x2="559.1" y2="924" stroke="#d1d9e0" stroke-width="1"/>
+<text x="559.1" y="939" font-size="11.5" fill="#59636e" text-anchor="middle">-5</text>
+<line x1="645.5" y1="832" x2="645.5" y2="924" stroke="#d1d9e0" stroke-width="1"/>
+<text x="645.5" y="939" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<rect x="639.9" y="832" width="11.1" height="92" fill="#59636e" opacity="0.28"/>
+<text x="288" y="853.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M645.5 840.0 h-1.5 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h1.5 z" fill="#2a78d6"/>
+<text x="655.5" y="853.0" font-size="12.5" fill="#1f2328">−0.32</text>
+<text x="288" y="883.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M645.5 870.0 h-5.8 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h5.8 z" fill="#1baf7a"/>
+<text x="655.5" y="883.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.57</text>
+<text x="288" y="913.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit), 8 prompts</text>
+<path d="M645.5 900.0 h-264.9 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h264.9 z" fill="#eb6834"/>
+<text x="655.5" y="913.0" font-size="12.5" fill="#1f2328">−15.6</text>
+<line x1="645.5" y1="830" x2="645.5" y2="924" stroke="#59636e" stroke-width="1.2"/>
+<text x="490.0" y="956" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, % (closer to 0 is better)</text>
+<text x="0" y="1004" font-size="14" font-weight="600" fill="#1f2328">CausVid 1.3B — native 5 s, 32 prompts, whole video</text>
+<line x1="300.0" y1="1016" x2="300.0" y2="1108" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="1123" font-size="11.5" fill="#59636e" text-anchor="middle">-12</text>
+<line x1="408.6" y1="1016" x2="408.6" y2="1108" stroke="#d1d9e0" stroke-width="1"/>
+<text x="408.6" y="1123" font-size="11.5" fill="#59636e" text-anchor="middle">-8</text>
+<line x1="517.1" y1="1016" x2="517.1" y2="1108" stroke="#d1d9e0" stroke-width="1"/>
+<text x="517.1" y="1123" font-size="11.5" fill="#59636e" text-anchor="middle">-4</text>
+<line x1="625.7" y1="1016" x2="625.7" y2="1108" stroke="#d1d9e0" stroke-width="1"/>
+<text x="625.7" y="1123" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<rect x="624.1" y="1016" width="3.3" height="92" fill="#59636e" opacity="0.28"/>
+<text x="288" y="1037.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M625.7 1024.0 h-0.0 a1.6285714285714903 1.6285714285714903 0 0 0 -1.6285714285714903 1.6285714285714903 v14.74285714285702 a1.6285714285714903 1.6285714285714903 0 0 0 1.6285714285714903 1.6285714285714903 h0.0 z" fill="#2a78d6"/>
+<text x="635.7" y="1037.0" font-size="12.5" fill="#1f2328">−0.06</text>
+<text x="288" y="1067.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M625.7 1054.0 h-2.8 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h2.8 z" fill="#1baf7a"/>
+<text x="635.7" y="1067.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.25</text>
+<text x="288" y="1097.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit), 8 prompts</text>
+<path d="M625.7 1084.0 h-244.6 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h244.6 z" fill="#eb6834"/>
+<text x="635.7" y="1097.0" font-size="12.5" fill="#1f2328">−9.2</text>
+<line x1="625.7" y1="1014" x2="625.7" y2="1108" stroke="#59636e" stroke-width="1.2"/>
+<text x="490.0" y="1140" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, % (closer to 0 is better)</text>
+<text x="0" y="1188" font-size="14" font-weight="600" fill="#1f2328">Context-Forcing 1.3B — one minute, 32 prompts, whole video</text>
+<line x1="300.0" y1="1200" x2="300.0" y2="1292" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="1307" font-size="11.5" fill="#59636e" text-anchor="middle">-20</text>
+<line x1="386.4" y1="1200" x2="386.4" y2="1292" stroke="#d1d9e0" stroke-width="1"/>
+<text x="386.4" y="1307" font-size="11.5" fill="#59636e" text-anchor="middle">-15</text>
+<line x1="472.7" y1="1200" x2="472.7" y2="1292" stroke="#d1d9e0" stroke-width="1"/>
+<text x="472.7" y="1307" font-size="11.5" fill="#59636e" text-anchor="middle">-10</text>
+<line x1="559.1" y1="1200" x2="559.1" y2="1292" stroke="#d1d9e0" stroke-width="1"/>
+<text x="559.1" y="1307" font-size="11.5" fill="#59636e" text-anchor="middle">-5</text>
+<line x1="645.5" y1="1200" x2="645.5" y2="1292" stroke="#d1d9e0" stroke-width="1"/>
+<text x="645.5" y="1307" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<rect x="616.1" y="1200" width="58.7" height="92" fill="#59636e" opacity="0.28"/>
+<text x="288" y="1221.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M645.5 1208.0 h-2.6 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h2.6 z" fill="#2a78d6"/>
+<text x="655.5" y="1221.0" font-size="12.5" fill="#1f2328">−0.38</text>
+<text x="288" y="1251.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M645.5 1238.0 h-5.7 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h5.7 z" fill="#1baf7a"/>
+<text x="655.5" y="1251.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.56</text>
+<text x="288" y="1281.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit), 8 prompts</text>
+<path d="M645.5 1268.0 h-227.3 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h227.3 z" fill="#eb6834"/>
+<text x="655.5" y="1281.0" font-size="12.5" fill="#1f2328">−13.4</text>
+<line x1="645.5" y1="1198" x2="645.5" y2="1292" stroke="#59636e" stroke-width="1.2"/>
+<text x="490.0" y="1324" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, % (closer to 0 is better)</text>
+<text x="0" y="1372" font-size="14" font-weight="600" fill="#1f2328">LingBot-World v2 1.3B — 32 settings (6 images × 5–6 seeds), whole rollout</text>
+<line x1="300.0" y1="1384" x2="300.0" y2="1476" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="1491" font-size="11.5" fill="#59636e" text-anchor="middle">-20</text>
+<line x1="386.4" y1="1384" x2="386.4" y2="1476" stroke="#d1d9e0" stroke-width="1"/>
+<text x="386.4" y="1491" font-size="11.5" fill="#59636e" text-anchor="middle">-15</text>
+<line x1="472.7" y1="1384" x2="472.7" y2="1476" stroke="#d1d9e0" stroke-width="1"/>
+<text x="472.7" y="1491" font-size="11.5" fill="#59636e" text-anchor="middle">-10</text>
+<line x1="559.1" y1="1384" x2="559.1" y2="1476" stroke="#d1d9e0" stroke-width="1"/>
+<text x="559.1" y="1491" font-size="11.5" fill="#59636e" text-anchor="middle">-5</text>
+<line x1="645.5" y1="1384" x2="645.5" y2="1476" stroke="#d1d9e0" stroke-width="1"/>
+<text x="645.5" y="1491" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<rect x="630.8" y="1384" width="29.4" height="92" fill="#59636e" opacity="0.28"/>
+<text x="288" y="1405.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M645.5 1392.0 h0.0 a3.10909090909081 3.10909090909081 0 0 1 3.10909090909081 3.10909090909081 v11.78181818181838 a3.10909090909081 3.10909090909081 0 0 1 -3.10909090909081 3.10909090909081 h-0.0 z" fill="#2a78d6"/>
+<text x="656.6" y="1405.0" font-size="12.5" fill="#1f2328">+0.18</text>
+<text x="288" y="1435.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M645.5 1422.0 h-4.3 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h4.3 z" fill="#1baf7a"/>
+<text x="655.5" y="1435.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.48</text>
+<text x="288" y="1465.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
+<path d="M645.5 1452.0 h-225.4 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h225.4 z" fill="#eb6834"/>
+<text x="655.5" y="1465.0" font-size="12.5" fill="#1f2328">−13.3</text>
+<line x1="645.5" y1="1382" x2="645.5" y2="1476" stroke="#59636e" stroke-width="1.2"/>
+<text x="490.0" y="1508" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, % (closer to 0 is better)</text>
+<text x="0" y="1556" font-size="14" font-weight="600" fill="#1f2328">ABot-World-0 5B — 32 settings (4 images × 8 seeds), whole rollout</text>
+<line x1="300.0" y1="1568" x2="300.0" y2="1660" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="1675" font-size="11.5" fill="#59636e" text-anchor="middle">-12</text>
+<line x1="408.6" y1="1568" x2="408.6" y2="1660" stroke="#d1d9e0" stroke-width="1"/>
+<text x="408.6" y="1675" font-size="11.5" fill="#59636e" text-anchor="middle">-8</text>
+<line x1="517.1" y1="1568" x2="517.1" y2="1660" stroke="#d1d9e0" stroke-width="1"/>
+<text x="517.1" y="1675" font-size="11.5" fill="#59636e" text-anchor="middle">-4</text>
+<line x1="625.7" y1="1568" x2="625.7" y2="1660" stroke="#d1d9e0" stroke-width="1"/>
+<text x="625.7" y="1675" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<rect x="603.5" y="1568" width="44.5" height="92" fill="#59636e" opacity="0.28"/>
+<text x="288" y="1589.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M625.7 1576.0 h-0.0 a1.0857142857144026 1.0857142857144026 0 0 0 -1.0857142857144026 1.0857142857144026 v15.828571428571195 a1.0857142857144026 1.0857142857144026 0 0 0 1.0857142857144026 1.0857142857144026 h0.0 z" fill="#2a78d6"/>
+<text x="635.7" y="1589.0" font-size="12.5" fill="#1f2328">−0.04</text>
+<text x="288" y="1619.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M625.7 1606.0 h-3.3 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h3.3 z" fill="#1baf7a"/>
+<text x="635.7" y="1619.0" font-size="12.5" fill="#1f2328" font-weight="600">−0.27</text>
+<text x="288" y="1649.0" font-size="13" fill="#1f2328" text-anchor="end">SageAttention3 (4-bit)</text>
+<path d="M625.7 1636.0 h-99.1 a4 4 0 0 0 -4 4 v10 a4 4 0 0 0 4 4 h99.1 z" fill="#eb6834"/>
+<text x="635.7" y="1649.0" font-size="12.5" fill="#1f2328">−3.8</text>
+<line x1="625.7" y1="1566" x2="625.7" y2="1660" stroke="#59636e" stroke-width="1.2"/>
+<text x="490.0" y="1692" font-size="12" fill="#59636e" text-anchor="middle">change of latent detail vs. bf16 baseline, % (closer to 0 is better)</text>
+<text x="0" y="1716" font-size="11.5" fill="#59636e">Grey band at zero: the baseline's own spread, half the range of 2 to 4 bf16 runs per prompt (mean over prompts); not shown for the</text>
+<text x="0" y="1732" font-size="11.5" fill="#59636e">946-prompt set. One run per kernel and prompt unless stated. Causal-Forcing, CausVid and Context-Forcing ran on an RTX PRO 6000 Blackwell.</text>
 </svg>

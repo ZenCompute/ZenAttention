@@ -11,6 +11,8 @@ level of 8-bit attention.
 
 > Status: pre-release. Interfaces and numbers may change.
 
+**All measured comparisons, with figures and analysis, on one page: [Comparison and analysis](docs/comparison.md).**
+
 ## Core advantages
 
 <img src="assets/overview_advantages.png" alt="Left: effective TOPS of one attention call (4.7K queries x 23K keys, RTX 5090): FlashAttention2 183, SageAttention3 432, SageAttention2++ 433, ZenAttention 628 (1.45x). Middle: LongLive-2.0-5B, 64 s of video, denoising time: with bf16 linear layers FlashAttention2 164.6 s, LongLive 2.0 NVFP4 cache 164.8 s, SageAttention2++ 119.8 s, ZenAttention 107.3 s (1.53x); with W4A4 linear layers LongLive 2.0 NVFP4 cache 126.4 s, ZenAttention 68.8 s (1.84x). Right: self-attention speed-up over FlashAttention2 per video, including cache writes, on nine models: 2.4x to 3.5x for ZenAttention" width="920">
@@ -27,13 +29,13 @@ SageAttention2++ without the cache writes and 1.47x with them.
 | Whole denoising network | Self-Forcing, one minute, upstream pipeline | 52.2 s | 63.0 s SageAttention2++ (1.21x); 98.8 s bf16 (1.89x) |
 | KV-cache size | Self-Forcing, 21-frame window | 1.94 GiB | 5.62 GiB bf16; 2.83 GiB 8-bit persistent cache |
 | KV-cache size | LongLive-2.0-5B, 32-frame window | 3.23 GiB | 9.67 GiB bf16; 2.72 GiB LongLive 2.0 NVFP4 KV cache |
-| VBench, 21 cells | Self-Forcing, 40 prompts at 11 seconds | no cell separates it from the bf16 baseline or SageAttention2++ | SageAttention3 differs in 10 of 21 |
-| Latent detail | LongLive-1.3B, Causal-Forcing, CausVid | 0.3 to 0.5 points below 8-bit attention | 8-bit attention (SageAttention2++); VBench does not register a difference of this size |
+| VBench, 21 cells | Self-Forcing, all 946 VBench prompts at 11 seconds and 128 prompts at one minute | no cell separates it from the bf16 baseline or SageAttention2++ | SageAttention3 differs in 10 of 21 and 14 of 21 |
+| Latent detail | nine models, 8 to 946 prompts each | 0.19 to 0.66 points below 8-bit attention on four models (CausVid, Causal-Forcing, LongLive-1.3B, LingBot-World); not resolved on the other five | 8-bit attention (SageAttention2++); VBench does not register a difference of this size |
 
 One RTX 5090, compiled kernels; the first chunk of every rollout goes through the baseline kernel.
 The 1.3B timings were taken with the previous binary build; the current one gives identical
 outputs at about 0.5% more time per call on the 1.3B models. Per-model numbers and caveats are in
-[Detailed results](#detailed-results).
+[Comparison and analysis](docs/comparison.md) and [Detailed results](#detailed-results).
 
 ## How it works
 
@@ -51,7 +53,8 @@ online softmax in one kernel, with each row divided by the sum of its rounded we
 
 ## Requirements
 
-- GPU with FP4 tensor-core support (compute capability 12.0: RTX 50 series). Tested on RTX 5090.
+- GPU with FP4 tensor-core support (compute capability 12.0: RTX 50 series, RTX PRO Blackwell). Tested on RTX 5090;
+  quality runs also on an RTX PRO 6000 Blackwell.
 - Linux x86-64, Python 3.10, PyTorch and CUDA runtime versions as listed in `zen_attention/_bin/BUILD_INFO.txt`.
   The binary is tied to that exact PyTorch build.
 - Limits of this binary: head dimension 128, batch size 1, at most 7168 queries per call and 8
@@ -98,6 +101,7 @@ Tensors, the slot contract and the limits are documented in `zen_attention/kerne
 
 ## Detailed results
 
+- [Comparison and analysis](docs/comparison.md): every comparison on one page, with figures, what they show, where the method does not help, and the sample size of each study.
 - [Speed](docs/results/speed.md): self-attention time on nine models, time of one call, and the whole denoising network on Self-Forcing, LongLive-1.3B and LongLive-2.0-5B.
 - [Memory](docs/results/memory.md): key/value-cache size and peak GPU memory.
 - [Quality](docs/results/quality.md): VBench and latent detail per model, with side-by-side clips and full videos.

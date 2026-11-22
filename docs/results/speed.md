@@ -8,12 +8,12 @@ rollout goes through the baseline kernel; all later chunks use the kernel under 
 
 ## Self-attention
 
-Speed of the attention kernel against 8-bit attention, on seven streaming models (one RTX 5090,
-compiled kernels, each pair measured in the same run):
+Speed of the attention kernel against 8-bit attention, on nine streaming video and world models
+(one RTX 5090, compiled kernels, each pair measured in the same run):
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../assets/fig_speedup_dark.svg">
-  <img src="../../assets/fig_speedup_light.svg" alt="ZenAttention self-attention speed relative to SageAttention2++: 1.49x on Self-Forcing, 1.48x on Causal-Forcing, 1.42x on Context-Forcing, 1.50x on CausVid, 1.35x on LongLive-1.3B, 1.24x on LongLive-2.0-5B, 1.09x on Krea Realtime 14B" width="920">
+  <img src="../../assets/fig_speedup_light.svg" alt="ZenAttention self-attention speed relative to SageAttention2++: 1.49x on Self-Forcing, 1.48x on Causal-Forcing, 1.42x on Context-Forcing, 1.50x on CausVid, 1.35x on LongLive-1.3B, 1.24x on LongLive-2.0-5B, 1.23x on LingBot-World v2 1.3B, 1.37x on ABot-World-0 5B, 1.09x on Krea Realtime 14B" width="920">
 </picture>
 
 Self-attention time by kernel on the three main models:
@@ -91,10 +91,10 @@ no glue code in this repository). Self-attention time per rollout, including the
 | Model | Setting | bf16 (FlashAttention2) | SageAttention3 | SageAttention2++ | ZenAttention |
 |---|---|---|---|---|---|
 | LingBot-World v2 1.3B (Wan 2.1, 4-frame chunks, 6032 queries per call) | 32 settings (6 example images x 5-6 seeds), 17-22 chunks | 15.85 s | 7.34 s | 6.53 s | 5.32 s (1.23x vs 8-bit, 2.98x vs bf16) |
-| ABot-World-0 5B (Wan 2.2, 704x1280, 1280 reference tokens) | 2 settings, 60 chunks | 25.87 s | 18.88 s | 13.47 s | 9.81 s (1.37x vs 8-bit, 2.64x vs bf16) |
+| ABot-World-0 5B (Wan 2.2, 704x1280, 1280 reference tokens) | 32 settings (4 images x 8 seeds), 60 chunks | 25.86 s | 18.93 s | 13.47 s | 9.81 s (1.37x vs 8-bit, 2.64x vs bf16) |
 
-Quality on LingBot-World is on the [Quality](quality.md#world-models) page; the ABot-World quality run
-is still in progress.
+SageAttention2++ is ABot-World's shipped default attention. Quality on both world models is on the
+[Quality](quality.md#world-models) page.
 
 Quality on Causal-Forcing, CausVid and Context-Forcing is on the [Quality](quality.md) page. Models
 the kernel does not apply to are listed in [Known issues and scope](../known_issues.md).
