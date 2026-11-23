@@ -45,7 +45,7 @@ ZenAttention against 8-bit attention, paired by prompt, with 95% intervals:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../assets/fig_gap_dark.svg">
-  <img src="../../assets/fig_gap_light.svg" alt="ZenAttention minus SageAttention2++ in latent detail with 95 percent intervals on nine models; resolved below zero on LongLive-1.3B, Causal-Forcing, CausVid and LingBot-World, not resolved on the other five" width="920">
+  <img src="../../assets/fig_gap_light.svg" alt="ZenAttention minus SageAttention2++ in latent detail with 95 percent intervals on nine models; resolved below zero on Causal-Forcing, CausVid and LingBot-World, not resolved on the other six" width="920">
 </picture>
 
 ## Self-Forcing (Wan 2.1 1.3B, 480x832)
@@ -60,7 +60,7 @@ These results are for rollouts whose first chunk comes from bf16 attention. A fa
 another first chunk, rollouts that end with more detail than the baseline, and an optional layout
 that removes most drops are described in [Known issues and scope](../known_issues.md).
 
-## LongLive-1.3B (one minute, 8 held-out prompts, 2 runs per kernel)
+## LongLive-1.3B (one minute)
 
 LongLive keeps the first chunk permanently plus the most recent chunks. The kernel supports
 this layout without changes.
@@ -72,12 +72,15 @@ SageAttention3 (naive 4-bit).*
 
 ![LongLive-1.3B, second prompt](../../assets/longlive_1.3b_goldrush.gif)
 
-- **Quality.** No prompt meets the gap criterion (ZenAttention at least 3 points from the baseline
-  while SageAttention2++ stays within 2); the largest deviation is 1.8 points. ZenAttention is
-  0.34 points below 8-bit attention in detail (95% interval −0.64 to −0.04), resolved on this
-  model, whose baseline is very stable; a follow-up with four baseline runs per prompt on 5
-  prompts gave −0.19 ± 0.16 (standard error), not resolved. The difference is not visible.
-  SageAttention3 loses 15 points.
+- **Quality.** On 32 MovieGen prompts with one run per kernel, latent detail over the last 30
+  seconds changes by −0.07% for SageAttention2++ and −0.17% for ZenAttention; the difference,
+  −0.10 [−0.71, +0.44], is not resolved (two baseline runs differ by about 1 point per prompt on
+  average). No prompt meets the gap criterion (ZenAttention at
+  least 3 points from the baseline while SageAttention2++ stays within 2); the reverse happens on
+  one prompt. Two earlier, smaller studies gave −0.34 [−0.64, −0.04] (8 other prompts, two runs
+  per kernel) and −0.19 ± 0.16 (standard error; 5 prompts, four baseline runs per prompt); the
+  32-prompt interval contains both values. The difference is not visible. SageAttention3 loses
+  16 points (8 prompts).
 
 Full one-minute videos: [reading on a cloud](../../assets/longlive_1.3b_reading.mp4),
 [gold-rush town](../../assets/longlive_1.3b_goldrush.mp4).
@@ -114,8 +117,8 @@ Latent detail over the whole video:
 - **Krea Realtime 14B**: one prompt, one run per kernel; see [Speed](speed.md).
 
 Across all nine models, ZenAttention is 0.19 to 0.66 points of latent detail below 8-bit
-attention where the 95% interval excludes zero (CausVid, Causal-Forcing, LongLive-1.3B,
-LingBot-World), and not resolved on the other five. VBench does not register a difference of this
+attention where the 95% interval excludes zero (CausVid, Causal-Forcing, LingBot-World), and
+not resolved on the other six. VBench does not register a difference of this
 size.
 
 ## World models

@@ -40,7 +40,7 @@ How the numbers were taken:
 | Model | Self-attention vs 8-bit | Self-attention vs bf16 | Whole denoising network vs 8-bit / bf16 | VBench cells that separate ZenAttention from bf16 or 8-bit | Latent detail, ZenAttention minus 8-bit [95% interval] |
 |---|---|---|---|---|---|
 | Self-Forcing 1.3B | 1.49x | 3.4x | 1.21x / 1.89x (one minute) | 0 of 21 on 946 prompts (11 s); 0 of 21 on 128 prompts (one minute) | −0.08 [−0.16, +0.01] (946 prompts) |
-| LongLive-1.3B | 1.35x | 3.1x | 1.14x / 1.45x (one minute) | not run | −0.34 [−0.64, −0.04] (8 prompts x 2 runs) |
+| LongLive-1.3B | 1.35x | 3.1x | 1.14x / 1.45x (one minute) | not run | −0.10 [−0.71, +0.44] (32 prompts) |
 | LongLive-2.0-5B | 1.24x | 2.9x | 1.12x / 1.53x (64 s); 1.84x over LongLive 2.0 as shipped with its 4-bit linear layers | 0 of 6 VBench-Long dimensions (32 prompts, 60 s) | −0.69 [−2.35, +0.97] (8 prompts) |
 | Causal-Forcing 1.3B | 1.48x | 3.5x | not measured | not run | −0.25 [−0.51, −0.01] (32 prompts) |
 | Context-Forcing 1.3B | 1.42x | 3.4x | not measured | not run | −0.17 [−1.32, +0.91] (32 prompts) |
@@ -132,18 +132,19 @@ ZenAttention against 8-bit attention, paired by prompt:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/fig_gap_dark.svg">
-  <img src="../assets/fig_gap_light.svg" alt="ZenAttention minus SageAttention2++ in latent detail with 95 percent intervals: Self-Forcing 946 prompts -0.08 not resolved; Self-Forcing one minute +0.62 not resolved; LongLive-1.3B -0.34 resolved; LongLive-2.0-5B -0.69 not resolved; Causal-Forcing -0.25 resolved; CausVid -0.19 resolved; Context-Forcing -0.17 not resolved; LingBot-World -0.66 resolved; ABot-World -0.23 not resolved" width="920">
+  <img src="../assets/fig_gap_light.svg" alt="ZenAttention minus SageAttention2++ in latent detail with 95 percent intervals: Self-Forcing 946 prompts -0.08 not resolved; Self-Forcing one minute +0.62 not resolved; LongLive-1.3B -0.10 not resolved; LongLive-2.0-5B -0.69 not resolved; Causal-Forcing -0.25 resolved; CausVid -0.19 resolved; Context-Forcing -0.17 not resolved; LingBot-World -0.66 resolved; ABot-World -0.23 not resolved" width="920">
 </picture>
 
 - **8-bit attention and ZenAttention stay within about 0.7% of bf16 on every model; SageAttention3 loses
   4% to 28%** and LongLive 2.0's cache 1.6% on LongLive-2.0-5B.
-- **ZenAttention keeps slightly less detail than 8-bit attention on some models.** On four of nine
-  models the 95% interval excludes zero: 0.19 points less on CausVid, 0.25 on Causal-Forcing, 0.34
-  on LongLive-1.3B and 0.66 on LingBot-World. On the other five, including all 946 Self-Forcing
-  prompts (−0.08 [−0.16, +0.01]), the difference is not resolved. Where resolved, the deficit is
-  20 to 60 times smaller than SageAttention3's loss on the same model, and VBench does not register
-  it. On LongLive-1.3B a follow-up with four bf16 runs per prompt on 5 prompts gave −0.19 ± 0.16
-  (standard error), not resolved.
+- **ZenAttention keeps slightly less detail than 8-bit attention on some models.** On three of nine
+  models the 95% interval excludes zero: 0.19 points less on CausVid, 0.25 on Causal-Forcing and
+  0.66 on LingBot-World. On the other six, including all 946 Self-Forcing prompts (−0.08
+  [−0.16, +0.01]) and 32 LongLive-1.3B prompts (−0.10 [−0.71, +0.44]), the difference is not
+  resolved. Where resolved, the deficit is 20 to 60 times smaller than SageAttention3's loss on
+  the same model, and VBench does not register it. On LongLive-1.3B two earlier, smaller studies
+  gave −0.34 [−0.64, −0.04] (8 other prompts, two runs per kernel) and −0.19 ± 0.16 (standard
+  error; 5 prompts, four bf16 runs per prompt); the 32-prompt interval contains both values.
 - **ABot-World-0 5B: no shift on average, more spread.** ZenAttention's deviations from bf16
   scatter more than those of 8-bit attention: in 5 of 32 settings ZenAttention is at least 3
   points from bf16 while 8-bit attention stays within 2, and the reverse happens in none. Two of
@@ -173,7 +174,7 @@ ZenAttention against 8-bit attention, paired by prompt:
 | VBench, latent detail | Self-Forcing | all 946 VBench prompts (SageAttention3 and LightX2V on a stratified 128) | 11 s (45 latent frames) | 1 | 2 (one perturbed); a third, unperturbed run on 403 prompts |
 | VBench, latent detail | Self-Forcing | 128 MovieGen prompts (SageAttention3 and LightX2V on the first 32) | one minute (240 latent frames) | 1 | 3 (one perturbed, one unperturbed rerun) |
 | VBench-Long | LongLive-2.0-5B | 32 MovieGen prompts (SageAttention3 on 8) | 60 s | 1 | 2 (one perturbed) |
-| Latent detail | LongLive-1.3B | 8 | one minute | 2 | 2 |
+| Latent detail | LongLive-1.3B | 32 MovieGen prompts (SageAttention3 on 8) | one minute | 1 | 3 (two perturbed) |
 | Latent detail | LongLive-2.0-5B | 8 | chunks 8 to 23 | 2 to 3 | 2 to 3 |
 | Latent detail | Causal-Forcing, CausVid | 32 (SageAttention3 on 8) | 5 s (native length) | 1 | 4 |
 | Latent detail | Context-Forcing | 32 (SageAttention3 on 8) | one minute | 1 | 4 |

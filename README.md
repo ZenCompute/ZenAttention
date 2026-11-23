@@ -30,7 +30,7 @@ SageAttention2++ without the cache writes and 1.47x with them.
 | KV-cache size | Self-Forcing, 21-frame window | 1.94 GiB | 5.62 GiB bf16; 2.83 GiB 8-bit persistent cache |
 | KV-cache size | LongLive-2.0-5B, 32-frame window | 3.23 GiB | 9.67 GiB bf16; 2.72 GiB LongLive 2.0 NVFP4 KV cache |
 | VBench, 21 cells | Self-Forcing, all 946 VBench prompts at 11 seconds and 128 prompts at one minute | no cell separates it from the bf16 baseline or SageAttention2++ | SageAttention3 differs in 10 of 21 and 14 of 21 |
-| Latent detail | nine models, 8 to 946 prompts each | 0.19 to 0.66 points below 8-bit attention on four models (CausVid, Causal-Forcing, LongLive-1.3B, LingBot-World); not resolved on the other five | 8-bit attention (SageAttention2++); VBench does not register a difference of this size |
+| Latent detail | nine models, 8 to 946 prompts each | 0.19 to 0.66 points below 8-bit attention on three models (CausVid, Causal-Forcing, LingBot-World); not resolved on the other six | 8-bit attention (SageAttention2++); VBench does not register a difference of this size |
 
 One RTX 5090, compiled kernels; the first chunk of every rollout goes through the baseline kernel.
 The 1.3B timings were taken with the previous binary build; the current one gives identical
