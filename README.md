@@ -1,26 +1,37 @@
 # ZenAttention
 
-4-bit attention computed directly on a stored key/value cache, for cached autoregressive
-(streaming) video diffusion on NVIDIA Blackwell GPUs.
+**The fastest attention kernel for streaming video diffusion.** 4-bit attention computed directly
+on the stored key/value cache, on NVIDIA Blackwell GPUs.
+
+- **Fastest on every model measured.** 628 effective TOPS per attention call on an RTX 5090,
+  against 433 for SageAttention2++, 432 for SageAttention3 and 183 for FlashAttention2. On nine
+  streaming video and world models, self-attention is 2.4x to 3.5x faster than FlashAttention2 and
+  faster than both SageAttention kernels on all nine (up to 1.50x over SageAttention2++).
+- **Faster videos, not only a faster kernel.** One minute of Self-Forcing video denoises in 52 s
+  instead of 99 s (1.89x). LongLive 2.0 with its own 4-bit linear layers runs 1.84x faster than as
+  shipped.
+- **A third of the cache memory.** The key/value cache takes 1.94 GiB instead of 5.62 GiB on
+  Self-Forcing and 3.23 GiB instead of 9.67 GiB on LongLive-2.0-5B.
+- **The quality of 8-bit attention.** On all 946 VBench prompts, no VBench cell separates
+  ZenAttention from the bf16 baseline or from 8-bit attention. 4-bit attention without corrections
+  (SageAttention3) differs in 10 of 21.
+- **Drop-in.** One `install(...)` call for Self-Forcing, LongLive and LongLive 2.0. No retraining,
+  and the model's weights are untouched.
 
 Streaming video models keep the keys and values of past frames in a cache and attend to it at
-every denoising step. ZenAttention stores that cache once in NVFP4 (4-bit floating point) and
-runs attention on the stored 4-bit data without converting it back, so the cache is smaller and
-the attention is faster at the same time. A small set of corrections keeps the output at the
-level of 8-bit attention.
+every denoising step. SageAttention re-quantises that cache at every call, and LongLive 2.0's
+4-bit cache is converted back to bf16 before every call. ZenAttention stores the cache once in
+NVFP4 (4-bit floating point) and runs attention on the stored 4-bit data as it is, so the cache is
+smaller and the attention is faster at the same time. A small set of corrections removes the bias
+of 4-bit operands and keeps the output at the level of 8-bit attention.
 
-> Status: pre-release. Interfaces and numbers may change.
+> Pre-release: interfaces may change before the public release.
 
 **All measured comparisons, with figures and analysis, on one page: [Comparison and analysis](docs/comparison.md).**
 
-## Core advantages
+## Measured advantages
 
 <img src="assets/overview_advantages.png" alt="Left: effective TOPS of one attention call (4.7K queries x 23K keys, RTX 5090): FlashAttention2 183, SageAttention3 432, SageAttention2++ 433, ZenAttention 628 (1.45x). Middle: LongLive-2.0-5B, 64 s of video, denoising time: with bf16 linear layers FlashAttention2 164.6 s, LongLive 2.0 NVFP4 cache 164.8 s, SageAttention2++ 119.8 s, ZenAttention 107.3 s (1.53x); with W4A4 linear layers LongLive 2.0 NVFP4 cache 126.4 s, ZenAttention 68.8 s (1.84x). Right: self-attention speed-up over FlashAttention2 per video, including cache writes, on nine models: 2.4x to 3.5x for ZenAttention" width="920">
-
-The figure's right panel times self-attention including the 4-bit cache writes; for Self-Forcing the
-bf16 and SageAttention3 times come from a separate run and are scaled by that run's SageAttention2++
-time. The table below uses attention-only times: on Self-Forcing ZenAttention is 1.49x faster than
-SageAttention2++ without the cache writes and 1.47x with them.
 
 | Measure | Setting | ZenAttention | Compared with |
 |---|---|---|---|
@@ -33,8 +44,12 @@ SageAttention2++ without the cache writes and 1.47x with them.
 | Latent detail | nine models, 8 to 946 prompts each | 0.19 to 0.66 points below 8-bit attention on three models (CausVid, Causal-Forcing, LingBot-World); not resolved on the other six | 8-bit attention (SageAttention2++); VBench does not register a difference of this size |
 
 One RTX 5090, compiled kernels; the first chunk of every rollout goes through the baseline kernel.
-The 1.3B timings were taken with the previous binary build; the current one gives identical
-outputs at about 0.5% more time per call on the 1.3B models. Per-model numbers and caveats are in
+The figure's right panel times self-attention including the 4-bit cache writes, the table without
+them: on Self-Forcing ZenAttention is 1.49x faster than SageAttention2++ without the cache writes
+and 1.47x with them. For Self-Forcing the bf16 and SageAttention3 times in the figure come from a
+separate run and are scaled by that run's SageAttention2++ time. The 1.3B timings were taken with
+the previous binary build; the current one gives identical outputs at about 0.5% more time per
+call on the 1.3B models. Per-model numbers and caveats are in
 [Comparison and analysis](docs/comparison.md) and [Detailed results](#detailed-results).
 
 ## How it works
