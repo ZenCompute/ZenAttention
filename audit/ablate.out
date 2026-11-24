@@ -1,0 +1,47 @@
+
+## relative L2 error vs exact, %
+variant;prev-frame copy|f0;prev-frame copy|f1-2;old-frame copy (lag 5)|f0;old-frame copy (lag 5)|f1-2;diffuse|f0;diffuse|f1-2;moderately peaked|f0;moderately peaked|f1-2
+8-bit everywhere (Sage2-like, own code);2.42;2.42;2.41;2.44;0.12;0.12;0.35;0.35
+full method (table dither);2.42;2.44;8.83;8.97;0.38;0.38;0.86;0.67
+iid dither;2.42;2.44;8.85;8.97;0.38;0.38;0.87;0.67
+no dither (round to nearest);2.43;2.44;8.83;8.97;0.37;0.37;0.85;0.67
+no mean/residual split;2.46;2.47;8.84;8.98;0.38;0.38;0.90;0.72
+no de-shrink;2.43;2.44;8.96;9.05;0.38;0.38;0.94;0.69
+no variance correction;2.42;2.44;8.83;8.97;0.38;0.38;0.86;0.67
+no value gain;2.43;2.44;8.81;8.94;0.74;0.74;1.03;0.88
+normalise by unrounded sum;2.43;2.44;8.83;8.97;0.87;0.87;1.11;0.94
+no 8-bit newest frame;8.82;2.44;8.83;8.97;0.39;0.39;1.22;0.82
+no corrections, 8-bit newest kept;2.46;2.48;8.96;9.06;0.74;0.74;1.09;0.92
+no corrections, no 8-bit newest;8.99;2.48;8.96;9.06;0.77;0.77;1.50;1.09
+
+## output norm change, %
+variant;prev-frame copy|f0;prev-frame copy|f1-2;old-frame copy (lag 5)|f0;old-frame copy (lag 5)|f1-2;diffuse|f0;diffuse|f1-2;moderately peaked|f0;moderately peaked|f1-2
+8-bit everywhere (Sage2-like, own code);-0.00;-0.02;-0.04;-0.01;-0.08;-0.08;-0.08;-0.08
+full method (table dither);-0.03;-0.02;0.31;0.41;-0.14;-0.14;-0.13;-0.13
+iid dither;-0.04;-0.03;0.27;0.40;-0.14;-0.14;-0.13;-0.13
+no dither (round to nearest);0.01;0.02;0.34;0.45;-0.15;-0.14;-0.11;-0.12
+no mean/residual split;-0.03;-0.03;0.33;0.39;-0.14;-0.14;-0.13;-0.13
+no de-shrink;0.01;0.02;-0.12;-0.04;-0.14;-0.14;-0.15;-0.14
+no variance correction;-0.08;-0.07;0.31;0.42;-0.14;-0.14;-0.13;-0.13
+no value gain;-0.08;-0.07;-0.22;-0.12;-0.63;-0.63;-0.56;-0.55
+normalise by unrounded sum;-0.11;-0.10;0.21;0.33;-0.78;-0.78;-0.63;-0.61
+no 8-bit newest frame;0.29;-0.02;0.31;0.41;-0.14;-0.14;-0.14;-0.14
+no corrections, 8-bit newest kept;-0.06;-0.05;-0.61;-0.52;-0.63;-0.63;-0.56;-0.55
+no corrections, no 8-bit newest;-0.66;-0.06;-0.62;-0.52;-0.66;-0.65;-0.64;-0.59
+
+## 4-bit-tier attention mass minus exact, points
+variant;prev-frame copy|f0;prev-frame copy|f1-2;old-frame copy (lag 5)|f0;old-frame copy (lag 5)|f1-2;diffuse|f0;diffuse|f1-2;moderately peaked|f0;moderately peaked|f1-2
+8-bit everywhere (Sage2-like, own code);0.00;0.00;0.00;0.00;0.00;0.00;0.00;0.00
+full method (table dither);-0.07;-0.08;-0.04;-0.03;-0.11;-0.11;-0.12;-0.13
+iid dither;-0.06;-0.06;-0.03;-0.03;-0.10;-0.10;-0.08;-0.10
+no dither (round to nearest);-0.15;-0.16;-0.04;-0.04;-0.10;-0.10;-0.25;-0.21
+no mean/residual split;-0.08;-0.06;-0.03;-0.04;-0.11;-0.12;-0.10;-0.11
+no de-shrink;-0.18;-0.18;-0.27;-0.27;-0.15;-0.15;-0.27;-0.25
+no variance correction;0.05;0.04;-0.00;0.00;-0.07;-0.07;-0.03;-0.04
+no value gain;-0.07;-0.08;-0.04;-0.03;-0.11;-0.11;-0.12;-0.13
+normalise by unrounded sum;-0.07;-0.08;-0.04;-0.03;-0.11;-0.11;-0.12;-0.13
+no 8-bit newest frame;82.87;0.78;0.87;0.76;4.67;4.71;8.21;5.94
+no corrections, 8-bit newest kept;-0.12;-0.10;-0.26;-0.23;-0.09;-0.10;-0.26;-0.20
+no corrections, no 8-bit newest;82.69;0.76;0.71;0.61;4.68;4.72;8.06;5.82
+
+exact mass on 4-bit tier, %: 14.5;14.7;96.4;96.9;81.0;80.9;74.8;72.8
