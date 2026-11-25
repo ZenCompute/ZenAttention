@@ -41,7 +41,7 @@ When a chunk finishes denoising, ZenAttention quantizes it once to NVFP4 and wri
 
 ## Requirements
 
-- **GPU:** NVIDIA Blackwell with FP4 tensor-core support (compute capability 12.0, e.g., RTX 50 series / RTX PRO Blackwell). Tested on RTX 5090.
+- **GPU:** NVIDIA Blackwell with FP4 tensor-core support (compute capability 12.0, e.g., RTX 50 series / RTX PRO Blackwell). Tested on **RTX 5090** and **RTX PRO 6000 Blackwell**.
 - **OS & runtime:** Linux x86-64. The prebuilt binary targets Python 3.10 and the exact PyTorch/CUDA runtime listed in [`zen_attention/_bin/BUILD_INFO.txt`](zen_attention/_bin/BUILD_INFO.txt). For any other Python or PyTorch version, [build from source](#build-from-source).
 - **Kernel limits:** `head_dim = 128`, `batch_size = 1`, up to `7,168` queries per call, and up to `8` cached chunk slots.
 
