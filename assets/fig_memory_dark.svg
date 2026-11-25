@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -20 968 1022" width="968" height="1022" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="KV-cache size and peak GPU memory">
+<rect x="-24" y="-20" width="968" height="1022" rx="8" fill="#0d1117"/>
+<rect x="0" y="2" width="12" height="12" rx="2" fill="#6e7681"/>
+<text x="18" y="13" font-size="12.5" fill="#9198a1">16-bit baseline</text>
+<rect x="148.0" y="2" width="12" height="12" rx="2" fill="#3987e5"/>
+<text x="166.0" y="13" font-size="12.5" fill="#9198a1">8-bit attention</text>
+<rect x="296.0" y="2" width="12" height="12" rx="2" fill="#d95926"/>
+<text x="314.0" y="13" font-size="12.5" fill="#9198a1">other 4-bit approach</text>
+<rect x="480.0" y="2" width="12" height="12" rx="2" fill="#199e70"/>
+<text x="498.0" y="13" font-size="12.5" fill="#9198a1">ZenAttention</text>
+<text x="0" y="54" font-size="14" font-weight="600" fill="#f0f6fc">KV-cache size — Self-Forcing (30 layers, 21-frame window)</text>
+<line x1="300.0" y1="66" x2="300.0" y2="158" stroke="#3d444d" stroke-width="1"/>
+<text x="300.0" y="173" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="376.0" y1="66" x2="376.0" y2="158" stroke="#3d444d" stroke-width="1"/>
+<text x="376.0" y="173" font-size="11.5" fill="#9198a1" text-anchor="middle">2</text>
+<line x1="452.0" y1="66" x2="452.0" y2="158" stroke="#3d444d" stroke-width="1"/>
+<text x="452.0" y="173" font-size="11.5" fill="#9198a1" text-anchor="middle">4</text>
+<line x1="528.0" y1="66" x2="528.0" y2="158" stroke="#3d444d" stroke-width="1"/>
+<text x="528.0" y="173" font-size="11.5" fill="#9198a1" text-anchor="middle">6</text>
+<line x1="604.0" y1="66" x2="604.0" y2="158" stroke="#3d444d" stroke-width="1"/>
+<text x="604.0" y="173" font-size="11.5" fill="#9198a1" text-anchor="middle">8</text>
+<line x1="680.0" y1="66" x2="680.0" y2="158" stroke="#3d444d" stroke-width="1"/>
+<text x="680.0" y="173" font-size="11.5" fill="#9198a1" text-anchor="middle">10</text>
+<text x="288" y="87.0" font-size="13" fill="#f0f6fc" text-anchor="end">bf16 cache</text>
+<path d="M300.0 74.0 h209.6 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-209.6 z" fill="#6e7681"/>
+<text x="521.6" y="87.0" font-size="12.5" fill="#f0f6fc">5.62 GiB</text>
+<text x="288" y="117.0" font-size="13" fill="#f0f6fc" text-anchor="end">8-bit persistent cache (LightX2V)</text>
+<path d="M300.0 104.0 h103.5 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-103.5 z" fill="#3987e5"/>
+<text x="415.5" y="117.0" font-size="12.5" fill="#f0f6fc">2.83 GiB  ·  2.0× smaller</text>
+<text x="288" y="147.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M300.0 134.0 h69.7 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-69.7 z" fill="#199e70"/>
+<text x="381.7" y="147.0" font-size="12.5" fill="#f0f6fc" font-weight="600">1.94 GiB  ·  2.9× smaller</text>
+<text x="490.0" y="190" font-size="12" fill="#9198a1" text-anchor="middle">GiB (smaller is better)</text>
+<text x="0" y="238" font-size="14" font-weight="600" fill="#f0f6fc">KV-cache size — LongLive-2.0-5B (30 layers, 32-frame window)</text>
+<line x1="300.0" y1="250" x2="300.0" y2="342" stroke="#3d444d" stroke-width="1"/>
+<text x="300.0" y="357" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="376.0" y1="250" x2="376.0" y2="342" stroke="#3d444d" stroke-width="1"/>
+<text x="376.0" y="357" font-size="11.5" fill="#9198a1" text-anchor="middle">2</text>
+<line x1="452.0" y1="250" x2="452.0" y2="342" stroke="#3d444d" stroke-width="1"/>
+<text x="452.0" y="357" font-size="11.5" fill="#9198a1" text-anchor="middle">4</text>
+<line x1="528.0" y1="250" x2="528.0" y2="342" stroke="#3d444d" stroke-width="1"/>
+<text x="528.0" y="357" font-size="11.5" fill="#9198a1" text-anchor="middle">6</text>
+<line x1="604.0" y1="250" x2="604.0" y2="342" stroke="#3d444d" stroke-width="1"/>
+<text x="604.0" y="357" font-size="11.5" fill="#9198a1" text-anchor="middle">8</text>
+<line x1="680.0" y1="250" x2="680.0" y2="342" stroke="#3d444d" stroke-width="1"/>
+<text x="680.0" y="357" font-size="11.5" fill="#9198a1" text-anchor="middle">10</text>
+<text x="288" y="271.0" font-size="13" fill="#f0f6fc" text-anchor="end">bf16 cache</text>
+<path d="M300.0 258.0 h363.5 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-363.5 z" fill="#6e7681"/>
+<text x="675.5" y="271.0" font-size="12.5" fill="#f0f6fc">9.67 GiB</text>
+<text x="288" y="301.0" font-size="13" fill="#f0f6fc" text-anchor="end">LongLive 2.0 NVFP4 KV cache</text>
+<path d="M300.0 288.0 h99.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-99.4 z" fill="#d95926"/>
+<text x="411.4" y="301.0" font-size="12.5" fill="#f0f6fc">2.72 GiB  ·  3.6× smaller</text>
+<text x="288" y="331.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M300.0 318.0 h118.7 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-118.7 z" fill="#199e70"/>
+<text x="430.7" y="331.0" font-size="12.5" fill="#f0f6fc" font-weight="600">3.23 GiB  ·  3.0× smaller</text>
+<text x="490.0" y="374" font-size="12" fill="#9198a1" text-anchor="middle">GiB</text>
+<text x="0" y="422" font-size="14" font-weight="600" fill="#f0f6fc">Peak GPU memory while denoising — Self-Forcing, one minute</text>
+<line x1="300.0" y1="434" x2="300.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="300.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="395.0" y1="434" x2="395.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="395.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">7</text>
+<line x1="490.0" y1="434" x2="490.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="490.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">14</text>
+<line x1="585.0" y1="434" x2="585.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="585.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">21</text>
+<line x1="680.0" y1="434" x2="680.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="680.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">28</text>
+<text x="288" y="455.0" font-size="13" fill="#f0f6fc" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 442.0 h140.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-140.8 z" fill="#6e7681"/>
+<text x="452.8" y="455.0" font-size="12.5" fill="#f0f6fc">10.7 GiB</text>
+<text x="288" y="485.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention2++ (keeps the bf16 cache)</text>
+<path d="M300.0 472.0 h140.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-140.8 z" fill="#3987e5"/>
+<text x="452.8" y="485.0" font-size="12.5" fill="#f0f6fc">10.7 GiB</text>
+<text x="288" y="515.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M300.0 502.0 h100.1 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-100.1 z" fill="#199e70"/>
+<text x="412.1" y="515.0" font-size="12.5" fill="#f0f6fc" font-weight="600">7.7 GiB</text>
+<text x="490.0" y="558" font-size="12" fill="#9198a1" text-anchor="middle">GiB allocated through PyTorch (smaller is better)</text>
+<text x="0" y="606" font-size="14" font-weight="600" fill="#f0f6fc">Peak GPU memory while denoising — LongLive-1.3B, one minute</text>
+<line x1="300.0" y1="618" x2="300.0" y2="710" stroke="#3d444d" stroke-width="1"/>
+<text x="300.0" y="725" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="395.0" y1="618" x2="395.0" y2="710" stroke="#3d444d" stroke-width="1"/>
+<text x="395.0" y="725" font-size="11.5" fill="#9198a1" text-anchor="middle">7</text>
+<line x1="490.0" y1="618" x2="490.0" y2="710" stroke="#3d444d" stroke-width="1"/>
+<text x="490.0" y="725" font-size="11.5" fill="#9198a1" text-anchor="middle">14</text>
+<line x1="585.0" y1="618" x2="585.0" y2="710" stroke="#3d444d" stroke-width="1"/>
+<text x="585.0" y="725" font-size="11.5" fill="#9198a1" text-anchor="middle">21</text>
+<line x1="680.0" y1="618" x2="680.0" y2="710" stroke="#3d444d" stroke-width="1"/>
+<text x="680.0" y="725" font-size="11.5" fill="#9198a1" text-anchor="middle">28</text>
+<text x="288" y="639.0" font-size="13" fill="#f0f6fc" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 626.0 h248.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-248.8 z" fill="#6e7681"/>
+<text x="560.8" y="639.0" font-size="12.5" fill="#f0f6fc">18.6 GiB</text>
+<text x="288" y="669.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention2++ (keeps the bf16 cache)</text>
+<path d="M300.0 656.0 h249.9 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-249.9 z" fill="#3987e5"/>
+<text x="561.9" y="669.0" font-size="12.5" fill="#f0f6fc">18.7 GiB</text>
+<text x="288" y="699.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M300.0 686.0 h218.6 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-218.6 z" fill="#199e70"/>
+<text x="530.6" y="699.0" font-size="12.5" fill="#f0f6fc" font-weight="600">16.4 GiB</text>
+<text x="490.0" y="742" font-size="12" fill="#9198a1" text-anchor="middle">GiB</text>
+<text x="0" y="790" font-size="14" font-weight="600" fill="#f0f6fc">Peak GPU memory while denoising — LongLive-2.0-5B, 64 s</text>
+<line x1="300.0" y1="802" x2="300.0" y2="924" stroke="#3d444d" stroke-width="1"/>
+<text x="300.0" y="939" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="395.0" y1="802" x2="395.0" y2="924" stroke="#3d444d" stroke-width="1"/>
+<text x="395.0" y="939" font-size="11.5" fill="#9198a1" text-anchor="middle">7</text>
+<line x1="490.0" y1="802" x2="490.0" y2="924" stroke="#3d444d" stroke-width="1"/>
+<text x="490.0" y="939" font-size="11.5" fill="#9198a1" text-anchor="middle">14</text>
+<line x1="585.0" y1="802" x2="585.0" y2="924" stroke="#3d444d" stroke-width="1"/>
+<text x="585.0" y="939" font-size="11.5" fill="#9198a1" text-anchor="middle">21</text>
+<line x1="680.0" y1="802" x2="680.0" y2="924" stroke="#3d444d" stroke-width="1"/>
+<text x="680.0" y="939" font-size="11.5" fill="#9198a1" text-anchor="middle">28</text>
+<text x="288" y="823.0" font-size="13" fill="#f0f6fc" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 810.0 h326.3 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-326.3 z" fill="#6e7681"/>
+<text x="638.3" y="823.0" font-size="12.5" fill="#f0f6fc">24.3 GiB</text>
+<text x="288" y="853.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention2++ (keeps the bf16 cache)</text>
+<path d="M300.0 840.0 h330.1 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-330.1 z" fill="#3987e5"/>
+<text x="642.1" y="853.0" font-size="12.5" fill="#f0f6fc">24.6 GiB</text>
+<text x="288" y="883.0" font-size="13" fill="#f0f6fc" text-anchor="end">LongLive 2.0 NVFP4 KV cache</text>
+<path d="M300.0 870.0 h232.0 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-232.0 z" fill="#d95926"/>
+<text x="544.0" y="883.0" font-size="12.5" fill="#f0f6fc">17.4 GiB</text>
+<text x="288" y="913.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention</text>
+<path d="M300.0 900.0 h232.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-232.8 z" fill="#199e70"/>
+<text x="544.8" y="913.0" font-size="12.5" fill="#f0f6fc" font-weight="600">17.5 GiB</text>
+<text x="490.0" y="956" font-size="12" fill="#9198a1" text-anchor="middle">GiB</text>
+</svg>

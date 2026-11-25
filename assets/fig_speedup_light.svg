@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -20 968 422" width="968" height="422" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="ZenAttention self-attention speed relative to 8-bit attention on eight streaming video and world models">
+<rect x="-24" y="-20" width="968" height="422" rx="8" fill="#ffffff"/>
+<rect x="0" y="2" width="12" height="12" rx="2" fill="#1baf7a"/>
+<text x="18" y="13" font-size="12.5" fill="#59636e">ZenAttention</text>
+<text x="0" y="54" font-size="14" font-weight="600" fill="#1f2328">ZenAttention self-attention speed relative to SageAttention2++ (8-bit), same run</text>
+<line x1="300.0" y1="66" x2="300.0" y2="308" stroke="#d1d9e0" stroke-width="1"/>
+<text x="300.0" y="323" font-size="11.5" fill="#59636e" text-anchor="middle">0</text>
+<line x1="405.6" y1="66" x2="405.6" y2="308" stroke="#d1d9e0" stroke-width="1"/>
+<text x="405.6" y="323" font-size="11.5" fill="#59636e" text-anchor="middle">0.5</text>
+<line x1="511.1" y1="66" x2="511.1" y2="308" stroke="#d1d9e0" stroke-width="1"/>
+<text x="511.1" y="323" font-size="11.5" fill="#59636e" text-anchor="middle">1</text>
+<line x1="616.7" y1="66" x2="616.7" y2="308" stroke="#d1d9e0" stroke-width="1"/>
+<text x="616.7" y="323" font-size="11.5" fill="#59636e" text-anchor="middle">1.5</text>
+<text x="288" y="87.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">Self-Forcing 1.3B, 60 s</text>
+<path d="M300.0 74.0 h305.2 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-305.2 z" fill="#1baf7a"/>
+<text x="617.2" y="87.0" font-size="12.5" fill="#1f2328" font-weight="600">1.46×   (17.3 s vs 25.4 s)</text>
+<text x="288" y="117.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">Causal-Forcing 1.3B, 60 s</text>
+<path d="M300.0 104.0 h308.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-308.8 z" fill="#1baf7a"/>
+<text x="620.8" y="117.0" font-size="12.5" fill="#1f2328" font-weight="600">1.48×   (16.5 s vs 24.4 s)</text>
+<text x="288" y="147.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">Context-Forcing 1.3B, 60 s</text>
+<path d="M300.0 134.0 h295.3 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-295.3 z" fill="#1baf7a"/>
+<text x="607.3" y="147.0" font-size="12.5" fill="#1f2328" font-weight="600">1.42×   (17.0 s vs 24.2 s)</text>
+<text x="288" y="177.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">CausVid 1.3B, 5 s</text>
+<path d="M300.0 164.0 h312.5 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-312.5 z" fill="#1baf7a"/>
+<text x="624.5" y="177.0" font-size="12.5" fill="#1f2328" font-weight="600">1.50×   (0.83 s vs 1.25 s)</text>
+<text x="288" y="207.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">LongLive-1.3B, 60 s</text>
+<path d="M300.0 194.0 h280.1 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-280.1 z" fill="#1baf7a"/>
+<text x="592.1" y="207.0" font-size="12.5" fill="#1f2328" font-weight="600">1.35×   (10.8 s vs 14.6 s)</text>
+<text x="288" y="237.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">LongLive-2.0-5B, 128 s</text>
+<path d="M300.0 224.0 h257.3 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-257.3 z" fill="#1baf7a"/>
+<text x="569.3" y="237.0" font-size="12.5" fill="#1f2328" font-weight="600">1.24×   (55.6 s vs 68.8 s)</text>
+<text x="288" y="267.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">LingBot-World v2 1.3B, 17–22 chunks</text>
+<path d="M300.0 254.0 h255.1 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-255.1 z" fill="#1baf7a"/>
+<text x="567.1" y="267.0" font-size="12.5" fill="#1f2328" font-weight="600">1.23×   (5.3 s vs 6.5 s)</text>
+<text x="288" y="297.0" font-size="13" fill="#1f2328" text-anchor="end" font-weight="600">ABot-World-0 5B, 60 chunks</text>
+<path d="M300.0 284.0 h285.9 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-285.9 z" fill="#1baf7a"/>
+<text x="597.9" y="297.0" font-size="12.5" fill="#1f2328" font-weight="600">1.37×   (9.8 s vs 13.5 s)</text>
+<text x="490.0" y="340" font-size="12" fill="#59636e" text-anchor="middle">× faster than 8-bit attention (1.0 = equal); seconds are self-attention time per rollout</text>
+<text x="0" y="364" font-size="11.5" fill="#59636e">Times include the 4-bit cache writes. World models: mean over 32 settings; SageAttention2++ is ABot-World's shipped default.</text>
+</svg>

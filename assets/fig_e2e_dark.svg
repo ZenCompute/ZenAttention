@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -20 968 1070" width="968" height="1070" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="End-to-end denoising time with the upstream pipelines of Self-Forcing, LongLive-1.3B and LongLive-2.0-5B">
+<rect x="-24" y="-20" width="968" height="1070" rx="8" fill="#0d1117"/>
+<rect x="0" y="2" width="12" height="12" rx="2" fill="#6e7681"/>
+<text x="18" y="13" font-size="12.5" fill="#9198a1">16-bit baseline</text>
+<rect x="148.0" y="2" width="12" height="12" rx="2" fill="#3987e5"/>
+<text x="166.0" y="13" font-size="12.5" fill="#9198a1">8-bit attention</text>
+<rect x="296.0" y="2" width="12" height="12" rx="2" fill="#d95926"/>
+<text x="314.0" y="13" font-size="12.5" fill="#9198a1">other 4-bit approach</text>
+<rect x="480.0" y="2" width="12" height="12" rx="2" fill="#199e70"/>
+<text x="498.0" y="13" font-size="12.5" fill="#9198a1">ZenAttention</text>
+<text x="0" y="54" font-size="14" font-weight="600" fill="#f0f6fc">Self-Forcing, 18 latent frames (about 4 s of video) — whole denoising network, upstream pipeline</text>
+<line x1="300.0" y1="66" x2="300.0" y2="158" stroke="#3d444d" stroke-width="1"/>
+<text x="300.0" y="173" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="408.6" y1="66" x2="408.6" y2="158" stroke="#3d444d" stroke-width="1"/>
+<text x="408.6" y="173" font-size="11.5" fill="#9198a1" text-anchor="middle">2</text>
+<line x1="517.1" y1="66" x2="517.1" y2="158" stroke="#3d444d" stroke-width="1"/>
+<text x="517.1" y="173" font-size="11.5" fill="#9198a1" text-anchor="middle">4</text>
+<line x1="625.7" y1="66" x2="625.7" y2="158" stroke="#3d444d" stroke-width="1"/>
+<text x="625.7" y="173" font-size="11.5" fill="#9198a1" text-anchor="middle">6</text>
+<text x="288" y="87.0" font-size="13" fill="#f0f6fc" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 74.0 h278.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-278.8 z" fill="#6e7681"/>
+<text x="590.8" y="87.0" font-size="12.5" fill="#f0f6fc">5.2 s  ·  0.73×</text>
+<text x="288" y="117.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M300.0 104.0 h201.7 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-201.7 z" fill="#3987e5"/>
+<text x="513.7" y="117.0" font-size="12.5" fill="#f0f6fc">3.8 s  ·  1.00×</text>
+<text x="288" y="147.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention (release glue)</text>
+<path d="M300.0 134.0 h182.2 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-182.2 z" fill="#199e70"/>
+<text x="494.2" y="147.0" font-size="12.5" fill="#f0f6fc" font-weight="600">3.4 s  ·  1.10×</text>
+<text x="490.0" y="190" font-size="12" fill="#9198a1" text-anchor="middle">seconds (shorter is better); × relative to SageAttention2++</text>
+<text x="0" y="238" font-size="14" font-weight="600" fill="#f0f6fc">Self-Forcing, 45 latent frames (about 11 s) — whole denoising network, upstream pipeline</text>
+<line x1="300.0" y1="250" x2="300.0" y2="342" stroke="#3d444d" stroke-width="1"/>
+<text x="300.0" y="357" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="426.7" y1="250" x2="426.7" y2="342" stroke="#3d444d" stroke-width="1"/>
+<text x="426.7" y="357" font-size="11.5" fill="#9198a1" text-anchor="middle">7</text>
+<line x1="553.3" y1="250" x2="553.3" y2="342" stroke="#3d444d" stroke-width="1"/>
+<text x="553.3" y="357" font-size="11.5" fill="#9198a1" text-anchor="middle">14</text>
+<line x1="680.0" y1="250" x2="680.0" y2="342" stroke="#3d444d" stroke-width="1"/>
+<text x="680.0" y="357" font-size="11.5" fill="#9198a1" text-anchor="middle">21</text>
+<text x="288" y="271.0" font-size="13" fill="#f0f6fc" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 258.0 h294.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-294.8 z" fill="#6e7681"/>
+<text x="606.8" y="271.0" font-size="12.5" fill="#f0f6fc">16.5 s  ·  0.66×</text>
+<text x="288" y="301.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M300.0 288.0 h193.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-193.8 z" fill="#3987e5"/>
+<text x="505.8" y="301.0" font-size="12.5" fill="#f0f6fc">10.9 s  ·  1.00×</text>
+<text x="288" y="331.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention (release glue)</text>
+<path d="M300.0 318.0 h163.9 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-163.9 z" fill="#199e70"/>
+<text x="475.9" y="331.0" font-size="12.5" fill="#f0f6fc" font-weight="600">9.3 s  ·  1.18×</text>
+<text x="490.0" y="374" font-size="12" fill="#9198a1" text-anchor="middle">seconds (shorter is better); × relative to SageAttention2++</text>
+<text x="0" y="422" font-size="14" font-weight="600" fill="#f0f6fc">Self-Forcing, 240 latent frames (one minute) — whole denoising network, upstream pipeline</text>
+<line x1="300.0" y1="434" x2="300.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="300.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="376.0" y1="434" x2="376.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="376.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">25</text>
+<line x1="452.0" y1="434" x2="452.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="452.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">50</text>
+<line x1="528.0" y1="434" x2="528.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="528.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">75</text>
+<line x1="604.0" y1="434" x2="604.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="604.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">100</text>
+<line x1="680.0" y1="434" x2="680.0" y2="526" stroke="#3d444d" stroke-width="1"/>
+<text x="680.0" y="541" font-size="11.5" fill="#9198a1" text-anchor="middle">125</text>
+<text x="288" y="455.0" font-size="13" fill="#f0f6fc" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 442.0 h296.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-296.4 z" fill="#6e7681"/>
+<text x="608.4" y="455.0" font-size="12.5" fill="#f0f6fc">98.8 s  ·  0.64×</text>
+<text x="288" y="485.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M300.0 472.0 h187.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-187.4 z" fill="#3987e5"/>
+<text x="499.4" y="485.0" font-size="12.5" fill="#f0f6fc">63.0 s  ·  1.00×</text>
+<text x="288" y="515.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention (release glue)</text>
+<path d="M300.0 502.0 h154.6 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-154.6 z" fill="#199e70"/>
+<text x="466.6" y="515.0" font-size="12.5" fill="#f0f6fc" font-weight="600">52.2 s  ·  1.21×</text>
+<text x="490.0" y="558" font-size="12" fill="#9198a1" text-anchor="middle">seconds (shorter is better); × relative to SageAttention2++</text>
+<text x="0" y="582" font-size="11.5" fill="#9198a1">Median of 5 timed runs after a warm-up, one prompt, RTX 5090; VAE decoding (2.6 s, 6.7 s, 37 s) not included.</text>
+<text x="0" y="622" font-size="14" font-weight="600" fill="#f0f6fc">LongLive-1.3B, 240 latent frames (one minute) — whole denoising network, LongLive's inference script</text>
+<line x1="300.0" y1="634" x2="300.0" y2="726" stroke="#3d444d" stroke-width="1"/>
+<text x="300.0" y="741" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="395.0" y1="634" x2="395.0" y2="726" stroke="#3d444d" stroke-width="1"/>
+<text x="395.0" y="741" font-size="11.5" fill="#9198a1" text-anchor="middle">25</text>
+<line x1="490.0" y1="634" x2="490.0" y2="726" stroke="#3d444d" stroke-width="1"/>
+<text x="490.0" y="741" font-size="11.5" fill="#9198a1" text-anchor="middle">50</text>
+<line x1="585.0" y1="634" x2="585.0" y2="726" stroke="#3d444d" stroke-width="1"/>
+<text x="585.0" y="741" font-size="11.5" fill="#9198a1" text-anchor="middle">75</text>
+<line x1="680.0" y1="634" x2="680.0" y2="726" stroke="#3d444d" stroke-width="1"/>
+<text x="680.0" y="741" font-size="11.5" fill="#9198a1" text-anchor="middle">100</text>
+<text x="288" y="655.0" font-size="13" fill="#f0f6fc" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 642.0 h329.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-329.8 z" fill="#6e7681"/>
+<text x="641.8" y="655.0" font-size="12.5" fill="#f0f6fc">87.8 s  ·  0.79×</text>
+<text x="288" y="685.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M300.0 672.0 h259.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-259.4 z" fill="#3987e5"/>
+<text x="571.4" y="685.0" font-size="12.5" fill="#f0f6fc">69.3 s  ·  1.00×</text>
+<text x="288" y="715.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention (release glue)</text>
+<path d="M300.0 702.0 h226.6 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-226.6 z" fill="#199e70"/>
+<text x="538.6" y="715.0" font-size="12.5" fill="#f0f6fc" font-weight="600">60.7 s  ·  1.14×</text>
+<text x="490.0" y="758" font-size="12" fill="#9198a1" text-anchor="middle">seconds (shorter is better); × relative to SageAttention2++</text>
+<text x="0" y="782" font-size="11.5" fill="#9198a1">Median of 5 timed runs after a warm-up, one prompt; VAE decoding (about 42 s, streamed) not included.</text>
+<text x="0" y="822" font-size="14" font-weight="600" fill="#f0f6fc">LongLive-2.0-5B (704×1280), 384 latent frames (64 s) — whole denoising network, LongLive 2.0's inference script</text>
+<line x1="300.0" y1="834" x2="300.0" y2="956" stroke="#3d444d" stroke-width="1"/>
+<text x="300.0" y="971" font-size="11.5" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="426.7" y1="834" x2="426.7" y2="956" stroke="#3d444d" stroke-width="1"/>
+<text x="426.7" y="971" font-size="11.5" fill="#9198a1" text-anchor="middle">60</text>
+<line x1="553.3" y1="834" x2="553.3" y2="956" stroke="#3d444d" stroke-width="1"/>
+<text x="553.3" y="971" font-size="11.5" fill="#9198a1" text-anchor="middle">120</text>
+<line x1="680.0" y1="834" x2="680.0" y2="956" stroke="#3d444d" stroke-width="1"/>
+<text x="680.0" y="971" font-size="11.5" fill="#9198a1" text-anchor="middle">180</text>
+<text x="288" y="855.0" font-size="13" fill="#f0f6fc" text-anchor="end">bf16 FlashAttention</text>
+<path d="M300.0 842.0 h343.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-343.4 z" fill="#6e7681"/>
+<text x="655.4" y="855.0" font-size="12.5" fill="#f0f6fc">164.6 s  ·  0.73×</text>
+<text x="288" y="885.0" font-size="13" fill="#f0f6fc" text-anchor="end">LongLive 2.0 NVFP4 KV cache (as shipped)</text>
+<path d="M300.0 872.0 h344.0 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-344.0 z" fill="#d95926"/>
+<text x="656.0" y="885.0" font-size="12.5" fill="#f0f6fc">164.8 s  ·  0.73×</text>
+<text x="288" y="915.0" font-size="13" fill="#f0f6fc" text-anchor="end">SageAttention2++ (8-bit)</text>
+<path d="M300.0 902.0 h248.8 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-248.8 z" fill="#3987e5"/>
+<text x="560.8" y="915.0" font-size="12.5" fill="#f0f6fc">119.8 s  ·  1.00×</text>
+<text x="288" y="945.0" font-size="13" fill="#f0f6fc" text-anchor="end" font-weight="600">ZenAttention (release glue)</text>
+<path d="M300.0 932.0 h222.4 a4 4 0 0 1 4 4 v10 a4 4 0 0 1 -4 4 h-222.4 z" fill="#199e70"/>
+<text x="534.4" y="945.0" font-size="12.5" fill="#f0f6fc" font-weight="600">107.3 s  ·  1.12×</text>
+<text x="490.0" y="988" font-size="12" fill="#9198a1" text-anchor="middle">seconds (shorter is better); × relative to SageAttention2++</text>
+<text x="0" y="1012" font-size="11.5" fill="#9198a1">Median of 5 timed runs after a warm-up, one prompt; same memory settings for every path (see text).</text>
+</svg>
