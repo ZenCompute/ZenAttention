@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=block">
+<style>
+:root{--ink:#1c1e21;--charcoal:#444950;--steel:#5d6c7b;--hair:#dee3e9;--soft:#f1f4f7;--cobalt:#0064e0;--bar:#d5dae1}
+*{box-sizing:border-box;margin:0}
+html,body{width:1200px;height:630px;overflow:hidden;background:#fff}
+body{font-family:Figtree,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:604px 1fr;gap:40px;align-items:center;padding:0 60px 8px 68px}
+.eyebrow{font-size:23px;font-weight:600;color:var(--steel);letter-spacing:.01em}
+.wm{position:relative;display:inline-block;font-size:94px;font-weight:600;letter-spacing:-.045em;line-height:1;padding-right:.5em;margin-top:20px}
+.wm i{position:absolute;right:0;bottom:.1em;width:.38em;height:.38em;background:var(--cobalt);border-radius:.05em}
+.tag{font-size:35px;color:var(--charcoal);margin-top:18px;letter-spacing:-.01em}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:44px;border-top:2px solid var(--hair);padding-top:28px}
+.n{font-size:66px;font-weight:700;color:var(--cobalt);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.l{font-size:24px;font-weight:500;color:var(--charcoal);line-height:1.25;margin-top:10px}
+.right{}
+.shot{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 0 0 4px var(--cobalt);aspect-ratio:960/528}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.pill{position:absolute;left:14px;top:14px;background:rgba(28,30,33,.82);color:#fff;font-size:17px;font-weight:600;padding:7px 13px;border-radius:100px}
+.race{margin-top:26px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:1fr 84px;align-items:center;gap:12px}
+.bar{height:46px;border-radius:10px;display:flex;align-items:center;padding-left:15px;font-size:22px;font-weight:600;white-space:nowrap}
+.bar.z{background:var(--cobalt);color:#fff}
+.bar.b{background:var(--bar);color:var(--ink)}
+.t{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.t.z{color:var(--cobalt)}
+.cap{font-size:19px;color:var(--steel);margin-top:14px;line-height:1.35}
+</style></head><body>
+<div>
+  <div class="eyebrow">Streaming video diffusion · NVIDIA Blackwell</div>
+  <div class="wm">ZenAttention<i></i></div>
+  <div class="tag">4-bit attention on a 4-bit KV cache.</div>
+  <div class="stats">
+    <div><div class="n">1.45×</div><div class="l">faster than SageAttention2++</div></div>
+    <div><div class="n">⅓</div><div class="l">of the KV-cache memory</div></div>
+    <div><div class="n">8-bit</div><div class="l">attention quality</div></div>
+  </div>
+</div>
+<div class="right">
+  <div class="shot"><img src="frame.jpg"></div>
+  <div class="race">
+    <div class="row"><div class="bar z" style="width:65.2%">ZenAttention</div><div class="t z">107 s</div></div>
+    <div class="row"><div class="bar b" style="width:100%">bf16 attention</div><div class="t">165 s</div></div>
+  </div>
+  <div class="cap">Denoising one 64-second LongLive 2.0 video on an RTX 5090</div>
+</div>
+</body></html>

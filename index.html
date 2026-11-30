@@ -1,0 +1,1717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZenAttention: 4-bit attention on a 4-bit KV cache</title>
+<meta name="description" content="ZenAttention stores the KV cache of streaming video diffusion models once in NVFP4 and computes attention directly on the 4-bit data: 1.45x faster than SageAttention2++ per attention call, a third of the cache memory, and the quality of 8-bit attention.">
+<meta name="author" content="Yingwei Song, Tony Zhu, Kelly Peng, Yuan Gao, Huanrui Yang">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://wrencanfly.github.io/ZenAttention/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZenAttention">
+<meta property="og:url" content="https://wrencanfly.github.io/ZenAttention/">
+<meta property="og:title" content="ZenAttention: 4-bit attention on a 4-bit KV cache">
+<meta property="og:description" content="ZenAttention stores the KV cache of streaming video diffusion models once in NVFP4 and computes attention directly on the 4-bit data: 1.45x faster than SageAttention2++ per attention call, a third of the cache memory, and the quality of 8-bit attention.">
+<meta property="og:image" content="https://wrencanfly.github.io/ZenAttention/media/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="ZenAttention: 4-bit attention on a 4-bit KV cache. 1.45x faster than SageAttention2++, a third of the KV-cache memory, 8-bit attention quality. A 64-second LongLive 2.0 video denoises in 107 s with ZenAttention versus 165 s with bf16 attention on an RTX 5090.">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ZenAttention: 4-bit attention on a 4-bit KV cache">
+<meta name="twitter:description" content="ZenAttention stores the KV cache of streaming video diffusion models once in NVFP4 and computes attention directly on the 4-bit data: 1.45x faster than SageAttention2++ per attention call, a third of the cache memory, and the quality of 8-bit attention.">
+<meta name="twitter:image" content="https://wrencanfly.github.io/ZenAttention/media/og.jpg">
+<meta name="twitter:image:alt" content="ZenAttention: 4-bit attention on a 4-bit KV cache. 1.45x faster than SageAttention2++, a third of the KV-cache memory, 8-bit attention quality. A 64-second LongLive 2.0 video denoises in 107 s with ZenAttention versus 165 s with bf16 attention on an RTX 5090.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: every section is one scene of the launch film. Two-tone headline (ink, then cobalt), flat soft-grey cards,
+   numbers in tabular Figtree, cobalt only for ZenAttention, purple only for the corrections, red only for 4-bit failure.
+   One light look on purpose, the same as the film. */
+:root {
+  --canvas: #ffffff;
+  --soft: #f1f4f7;
+  --hair: #dee3e9;
+  --hair-strong: #ced0d4;
+  --ink-deep: #0a1317;
+  --ink: #1c1e21;
+  --charcoal: #444950;
+  --steel: #5d6c7b;
+  --stone: #8595a4;
+  --disabled: #bcc0c4;
+  --cobalt: #0064e0;
+  --cobalt-deep: #0457cb;
+  --cobalt-tint: #e8f1fd;
+  --cobalt-glow: #7fb6ff;
+  --purple: #a121ce;
+  --purple-ink: #7a14a0;
+  --purple-tint: #f6eafb;
+  --critical: #e41e3f;
+  --bar-bf16: #d5dae1;
+  --bar-b8: #aab4c0;
+  --bar-o4: #7d8a98;
+  --panel: #1c1e21;
+  --on-dark: #ffffff;
+  --on-dark-dim: #aab4c0;
+  --font: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --max: 1200px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(132px + env(safe-area-inset-top, 0px)); }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 30; background: var(--canvas);
+}
+a { color: inherit; }
+img, video { max-width: 100%; display: block; }
+::selection { background: var(--cobalt); color: var(--on-dark); }
+:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; border-radius: 8px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.wrap {
+  max-width: calc(var(--max) + 64px);
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 720px) {
+  .wrap {
+    padding-left: max(32px, env(safe-area-inset-left, 0px));
+    padding-right: max(32px, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* ---------- type ---------- */
+h1, h2, h3 { margin: 0; font-weight: 500; text-wrap: balance; }
+h2 { font-size: clamp(30px, 4.3vw, 54px); line-height: 1.1; letter-spacing: -0.022em; }
+h3 { font-size: clamp(26px, 3.2vw, 40px); line-height: 1.14; letter-spacing: -0.018em; }
+.hl { color: var(--cobalt); }
+.red { color: var(--critical); }
+.pur { color: var(--purple-ink); }
+.sub { color: var(--steel); font-size: clamp(17px, 1.6vw, 20px); margin: 14px 0 0; max-width: 62ch; }
+.ctx { color: var(--steel); font-size: 14px; font-weight: 500; }
+.label { font-size: 14px; font-weight: 600; color: var(--steel); }
+.cap { font-size: 13px; color: var(--stone); margin: 14px 0 0; }
+
+/* ---------- header ---------- */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+  backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid transparent; transition: border-color .3s;
+}
+.top.scrolled { border-bottom-color: var(--hair); }
+.top-in { display: flex; align-items: center; gap: 24px; height: 64px; }
+.logo { display: inline-flex; align-items: baseline; gap: 3px; font-weight: 700; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; }
+.logo i { width: 8px; height: 8px; background: var(--cobalt); border-radius: 1.5px; display: inline-block; }
+.nav { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.nav a { text-decoration: none; font-size: 15px; font-weight: 600; color: var(--charcoal); padding: 8px 12px; border-radius: 100px; }
+.nav a:hover { background: var(--soft); color: var(--ink); }
+.nav .nav-cta { background: var(--ink); color: var(--on-dark); padding: 8px 16px; }
+.nav .nav-cta:hover { background: var(--ink-deep); color: var(--on-dark); }
+@media (max-width: 640px) { .nav .hide-sm { display: none; } }
+
+/* ---------- buttons, pills ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 50px; padding: 0 26px; border-radius: 100px; font: 700 15px/1 var(--font);
+  text-decoration: none; cursor: pointer; border: 1.5px solid transparent;
+  transition: background .2s, color .2s, border-color .2s, transform .2s var(--ease);
+}
+.btn:active { transform: scale(.98); }
+.btn .ic { width: 18px; height: 18px; fill: currentColor; flex: none; display: block; }
+.btn-ink { background: var(--ink); color: var(--on-dark); }
+.btn-ink:hover { background: var(--ink-deep); }
+.btn-line { background: var(--canvas); color: var(--ink); border-color: var(--hair-strong); }
+.btn-line:hover { border-color: var(--ink); }
+.btn[aria-disabled="true"] { color: var(--stone); border-color: var(--hair); cursor: default; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 100px;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.pill-cobalt { background: var(--cobalt); color: var(--on-dark); }
+.pill-ink { background: var(--ink); color: var(--on-dark); }
+.pill-soft { background: var(--soft); color: var(--charcoal); }
+
+/* ---------- sections, cards ---------- */
+.scene { padding-block: clamp(72px, 9vw, 128px); }
+.scene + .scene { padding-top: 0; }
+.head { margin-bottom: clamp(28px, 4vw, 48px); }
+.card { background: var(--soft); border-radius: 24px; padding: clamp(20px, 2.6vw, 32px); min-width: 0; }
+.card-title { font-size: 15px; font-weight: 600; color: var(--steel); margin: 0 0 20px; }
+
+/* ---------- reveal (armed only for content below the fold, so the page is complete at rest) ---------- */
+.reveal { transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.reveal.armed { opacity: 0; transform: translateY(28px); }
+.mask .ln { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.mask .ln > span { display: block; transition: transform .9s var(--ease); }
+.mask .ln:nth-child(2) > span { transition-delay: .09s; }
+.mask.armed .ln > span { transform: translateY(108%); }
+.grow i { transform-origin: left center; transition: transform 1.1s var(--ease) calc(var(--d, 0) * 70ms); }
+.armed .grow i, .grow.armed i { transform: scaleX(0); }
+.growy i { transform-origin: center bottom; transition: transform 1.1s var(--ease) calc(var(--d, 0) * 90ms); }
+.armed .growy i { transform: scaleY(0); }
+
+/* light sweep across ZenAttention's numbers */
+.sheen {
+  background: linear-gradient(100deg, var(--cobalt) 0 42%, var(--cobalt-glow) 50%, var(--cobalt) 58% 100%);
+  background-size: 260% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: sheen 5.5s var(--ease) 1.2s infinite;
+}
+@keyframes sheen { 0% { background-position: 100% 0; } 30%, 100% { background-position: 0 0; } }
+
+/* ---------- hero ---------- */
+.hero { text-align: center; padding-block: clamp(56px, 9vw, 120px) clamp(40px, 5vw, 72px); }
+.wordmark {
+  position: relative; display: inline-block; font-size: clamp(44px, 11.5vw, 150px);
+  font-weight: 600; letter-spacing: -0.045em; line-height: 1; padding-right: .52em;
+}
+.wm-text {
+  --p: 100%;
+  background: linear-gradient(90deg, var(--ink) 0 var(--p), var(--hair) var(--p) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.wm-block {
+  position: absolute; right: 0; bottom: .1em; width: .4em; height: .4em;
+  background: var(--cobalt); border-radius: .05em;
+}
+.tagline { font-size: clamp(22px, 2.6vw, 32px); font-weight: 400; color: var(--charcoal); margin: 18px 0 0; letter-spacing: -0.01em; }
+.lede { max-width: 640px; margin: 22px auto 0; color: var(--steel); font-size: 17px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 34px; }
+.authors { margin: 30px 0 0; font-size: 15px; color: var(--charcoal); font-weight: 500; }
+.authors span + span::before { content: "·"; color: var(--disabled); margin: 0 10px; }
+
+/* ---------- race ---------- */
+.race-ctx { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.prompt {
+  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 22px;
+  border: 1.5px solid var(--hair); border-radius: 100px; background: var(--canvas); margin-bottom: 20px;
+}
+.prompt-text { flex: 1; min-width: 0; font-size: 17px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gen {
+  height: 40px; padding: 0 20px; border-radius: 100px; border: 0; background: var(--cobalt); color: var(--on-dark);
+  font: 700 15px/1 var(--font); cursor: pointer; white-space: nowrap;
+}
+.gen:hover { background: var(--cobalt-deep); }
+.gen:disabled { background: var(--bar-b8); cursor: default; }
+.race-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 960px) { .race-grid { grid-template-columns: 1fr; } }
+.race-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; }
+.rp { margin: 0; min-width: 0; }
+.rp-screen { position: relative; aspect-ratio: 640 / 352; border-radius: 16px; overflow: hidden; background: var(--panel); }
+.rp-screen video { width: 100%; height: 100%; object-fit: cover; transition: opacity .6s var(--ease); }
+.rp.zen .rp-screen { box-shadow: 0 0 0 3px var(--cobalt); }
+.rp.waiting video { opacity: 0; }
+.rp-wait {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; color: var(--on-dark); opacity: 0; transition: opacity .3s; pointer-events: none;
+}
+.rp.waiting .rp-wait { opacity: 1; }
+.rp-wait .label { color: var(--on-dark-dim); font-size: 13px; }
+.rp-clock { font-size: clamp(22px, 3.2vw, 42px); font-weight: 500; letter-spacing: -0.02em; }
+.rp-clock small { font-size: .5em; margin-left: 3px; color: var(--on-dark-dim); }
+.rp-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.12); }
+.rp-prog i { position: absolute; inset: 0; background: var(--stone); transform-origin: left; transform: scaleX(var(--prog, 0)); }
+.rp.zen .rp-prog i { background: var(--cobalt); }
+.rp-ready {
+  position: absolute; right: 10px; bottom: 10px; opacity: 1; transition: opacity .4s;
+  background: rgba(10, 19, 23, .72); color: var(--on-dark);
+}
+.rp.zen .rp-ready { background: var(--cobalt); }
+.rp.waiting .rp-ready { opacity: 0; }
+.rp figcaption { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.rp figcaption b { font-size: 16px; font-weight: 700; }
+.rp figcaption span { font-size: 14px; color: var(--steel); }
+.rp.zen figcaption b { color: var(--cobalt); }
+.rp-mem { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 6px; font-size: 13px; color: var(--steel); }
+.rp-mem .track { height: 6px; border-radius: 100px; background: var(--hair); position: relative; overflow: hidden; }
+.rp-mem .track i { position: absolute; inset: 0; border-radius: 100px; background: var(--bar-o4); transform-origin: left; transform: scaleX(var(--v)); }
+.rp.zen .rp-mem .track i { background: var(--cobalt); }
+.rp-mem b { font-size: 14px; color: var(--ink); font-weight: 700; }
+.rp.zen .rp-mem b { color: var(--cobalt); }
+@media (max-width: 560px) { .rp figcaption span, .rp-mem > span { display: none; } .rp-mem { grid-template-columns: minmax(0, 1fr) auto; } }
+
+.rail { display: flex; flex-direction: column; gap: 22px; }
+.rail-big { font-size: clamp(54px, 6vw, 80px); font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+.rail-big small { font-size: .38em; margin-left: 4px; letter-spacing: 0; }
+.rr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; }
+.rr-name { font-size: 14px; font-weight: 600; color: var(--charcoal); }
+.rr-val { font-size: 14px; font-weight: 700; }
+.rr .track { grid-column: 1 / -1; height: 8px; border-radius: 100px; background: var(--hair); position: relative; overflow: hidden; }
+.rr .track i { position: absolute; inset: 0; border-radius: 100px; background: var(--bar-b8); transform-origin: left; transform: scaleX(var(--w)); }
+.rr.zen .rr-name, .rr.zen .rr-val { color: var(--cobalt); }
+.rr.zen .track i { background: var(--cobalt); }
+.rail-rows { display: flex; flex-direction: column; gap: 14px; }
+
+/* ---------- four claims ---------- */
+.claims { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--hair); }
+.claim { padding: 28px 24px 4px 0; min-width: 0; }
+.claim + .claim { padding-left: 24px; border-left: 1px solid var(--hair); }
+.claim .k { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--steel); }
+.claim .v { font-size: clamp(40px, 4.6vw, 60px); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; margin-top: 10px; }
+.claim .v small { font-size: .36em; letter-spacing: 0; margin-left: 4px; font-weight: 600; }
+.claim p { margin: 10px 0 0; color: var(--steel); font-size: 15px; }
+@media (max-width: 860px) {
+  .claims { grid-template-columns: 1fr 1fr; }
+  .claim:nth-child(3) { padding-left: 0; border-left: 0; }
+  .claim:nth-child(n+3) { border-top: 1px solid var(--hair); margin-top: 20px; }
+}
+@media (max-width: 420px) {
+  .claims { grid-template-columns: 1fr; }
+  .claim + .claim { padding-left: 0; border-left: 0; border-top: 1px solid var(--hair); margin-top: 8px; }
+}
+
+/* ---------- tabs ---------- */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.tab {
+  height: 38px; padding: 0 18px; border-radius: 100px; border: 0; background: var(--soft); color: var(--charcoal);
+  font: 600 15px/1 var(--font); cursor: pointer; transition: background .2s, color .2s;
+}
+.tab:hover { background: var(--hair); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--on-dark); }
+
+/* ---------- three-way video comparisons ---------- */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 760px) { .trio { grid-template-columns: 1fr; } }
+.vcard { background: var(--soft); border-radius: 22px; padding: 10px 10px 16px; min-width: 0; }
+.vcard video { width: 100%; border-radius: 14px; background: var(--panel); object-fit: cover; }
+.vcard.zen { background: var(--cobalt-tint); box-shadow: inset 0 0 0 2px var(--cobalt); }
+.vc-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 8px 10px; font-weight: 700; font-size: 16px; }
+.vcard.zen .vc-name { color: var(--cobalt); }
+.vc-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 8px; }
+.vc-metrics .label { font-size: 13px; }
+.vc-metrics b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.vcard.zen .vc-metrics b { color: var(--cobalt); }
+.timebar { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.timebar .tc { font-size: 14px; font-weight: 600; color: var(--charcoal); min-width: 92px; }
+.timebar .tl { flex: 1; height: 4px; background: var(--hair); border-radius: 100px; position: relative; overflow: hidden; }
+.timebar .tl i { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(var(--t, 0)); border-radius: 100px; }
+
+/* ---------- eight models ---------- */
+.two { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+.hb { display: grid; grid-template-columns: minmax(118px, 170px) minmax(0, 1fr) 52px; gap: 12px; align-items: center; font-size: 15px; }
+.hb + .hb { margin-top: 12px; }
+.hb .nm { color: var(--charcoal); font-weight: 500; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb .track { position: relative; height: 16px; }
+.hb .track i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 100%); background: var(--cobalt); border-radius: 100px; }
+.hb .val { font-weight: 700; color: var(--cobalt); }
+.base-wrap { position: relative; }
+.base-line { position: absolute; top: -6px; bottom: -6px; border-left: 1.5px dashed var(--stone); pointer-events: none; }
+.base-note { display: grid; grid-template-columns: minmax(118px, 170px) minmax(0, 1fr) 52px; gap: 12px; margin-top: 14px; font-size: 13px; color: var(--steel); }
+.base-note span { position: relative; }
+@media (max-width: 480px) {
+  .hb, .base-note { grid-template-columns: 104px minmax(0, 1fr) 46px; gap: 8px; font-size: 14px; }
+}
+.mem-group + .mem-group { margin-top: 22px; }
+.mem-group .nm { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.mb { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 10px; align-items: center; }
+.mb + .mb { margin-top: 6px; }
+.mb .track { position: relative; height: 14px; }
+.mb .track i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 100%); background: var(--bar-bf16); border-radius: 100px; }
+.mb.zen .track i { background: var(--cobalt); }
+.mb .val { font-size: 14px; font-weight: 700; color: var(--charcoal); }
+.mb.zen .val { color: var(--cobalt); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 20px; font-size: 13px; color: var(--steel); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.stat-line { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 22px; }
+.stat-line b { font-size: clamp(30px, 3.4vw, 42px); font-weight: 500; letter-spacing: -0.02em; }
+.stat-line span { color: var(--steel); }
+
+/* ---------- SageAttention3 ---------- */
+.trio-heads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; font-size: 15px; font-weight: 700; }
+.trio-heads span small { font-weight: 500; color: var(--steel); margin-left: 6px; }
+.trio-heads .h-red { color: var(--critical); }
+.trio-heads .h-zen { color: var(--cobalt); }
+.blur { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.blur video { width: 100%; aspect-ratio: 832 / 480; object-fit: cover; border-radius: 14px; background: var(--panel); }
+.blur .v-red { box-shadow: 0 0 0 3px var(--critical); }
+.blur .v-zen { box-shadow: 0 0 0 3px var(--cobalt); }
+@media (max-width: 640px) {
+  .trio-heads span small { display: none; }
+  .trio-heads { font-size: 13px; gap: 6px; }
+  .blur { gap: 6px; }
+  .blur video { border-radius: 8px; }
+}
+
+/* ---------- VBench ---------- */
+.two-b { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 960px) { .two-b { grid-template-columns: 1fr; } }
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.vb { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
+.vb th { font-size: 13px; font-weight: 600; color: var(--steel); text-align: right; padding: 0 8px 12px; }
+.vb th:first-child, .vb td:first-child { text-align: left; padding-left: 0; }
+.vb td { padding: 12px 8px; text-align: right; border-top: 1px solid var(--hair); color: var(--charcoal); font-variant-numeric: tabular-nums; }
+.vb td:first-child { font-weight: 600; color: var(--ink); }
+.vb tr.zen td { color: var(--cobalt); font-weight: 700; }
+.zero { font-size: clamp(64px, 8vw, 104px); font-weight: 500; letter-spacing: -0.04em; line-height: 1; }
+.zero small { font-size: .42em; letter-spacing: -0.01em; margin-left: 8px; }
+.dots-row + .dots-row { margin-top: 14px; }
+.dots-row .nm { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.dots { display: grid; grid-template-columns: repeat(21, minmax(0, 1fr)); gap: 3px; max-width: 360px; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: var(--bar-bf16); }
+.dots.zen i { background: var(--cobalt); }
+.dots i.bad { background: var(--critical); }
+.dots-row.zen .nm { color: var(--cobalt); }
+.dots-row.sa3 .nm b { color: var(--critical); }
+
+/* ---------- method: why ---------- */
+.why { position: relative; }
+.why svg { width: 100%; height: auto; display: block; overflow: visible; }
+.why .arc { fill: none; stroke: var(--cobalt); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 2 9; animation: flow 1.6s linear infinite; opacity: .85; }
+@keyframes flow { to { stroke-dashoffset: -22; } }
+.why-labels { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: 14px; color: var(--steel); }
+.why-labels b { color: var(--cobalt); font-weight: 700; }
+.big-stat { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-top: 34px; }
+.big-stat b { font-size: clamp(48px, 6vw, 76px); font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
+.big-stat b small { font-size: .45em; margin-left: 4px; }
+.big-stat span { color: var(--steel); max-width: 40ch; }
+
+/* ---------- method: table ---------- */
+table.how { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 820px; font-size: 15px; }
+.how th { font-size: 13px; font-weight: 600; color: var(--steel); text-align: left; padding: 0 14px 12px; white-space: nowrap; }
+.how td { padding: 18px 14px; vertical-align: middle; border-top: 1px solid var(--hair); }
+.how td:first-child { padding-left: 18px; }
+.how .m b { display: block; font-size: 16px; }
+.how .m span { font-size: 13px; color: var(--steel); }
+.how tr.zen td { background: var(--cobalt-tint); border-top-color: transparent; }
+.how tr.zen td:first-child { border-radius: 18px 0 0 18px; }
+.how tr.zen td:last-child { border-radius: 0 18px 18px 0; }
+.how tr.zen .m b { color: var(--cobalt); }
+.cache { display: flex; align-items: center; gap: 12px; }
+.blocks { display: grid; grid-template-columns: repeat(6, 9px); gap: 2px; }
+.blocks i { width: 9px; height: 9px; border-radius: 2px; background: var(--bar-bf16); }
+.blocks.q4 { grid-template-columns: repeat(6, 6px); }
+.blocks.q4 i { width: 6px; height: 6px; background: var(--cobalt); }
+.blocks.q4.o4 i { background: var(--bar-o4); }
+.cache b { font-size: 15px; display: block; }
+.cache span { font-size: 13px; color: var(--steel); }
+.step-pill { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 100px; border: 1.5px solid var(--hair-strong); font-size: 14px; font-weight: 600; white-space: nowrap; background: var(--canvas); }
+.step-pill.none { border-style: dashed; color: var(--stone); }
+.prec { display: inline-flex; align-items: center; justify-content: center; height: 34px; min-width: 76px; padding: 0 14px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--on-dark); }
+.prec.p16 { background: var(--bar-b8); }
+.prec.p8 { background: var(--charcoal); }
+.prec.p4 { background: var(--cobalt); }
+.tcell { display: flex; align-items: center; gap: 12px; }
+.tcell b { font-size: 20px; font-weight: 600; min-width: 64px; }
+.tcell .track { flex: 1; min-width: 90px; height: 8px; position: relative; }
+.tcell .track i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 100%); background: var(--bar-b8); border-radius: 100px; }
+.how tr.zen .tcell b { color: var(--cobalt); }
+.how tr.zen .tcell .track i { background: var(--cobalt); }
+
+/* ---------- method: steps ---------- */
+.stepbar {
+  position: sticky; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 10;
+  background: color-mix(in srgb, var(--canvas) 90%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  padding-block: 12px; margin-bottom: 8px;
+}
+.stepbar-in { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.stepbar-in::-webkit-scrollbar { display: none; }
+.sb {
+  display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px 0 6px; border-radius: 100px;
+  background: var(--soft); color: var(--charcoal); text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap;
+  transition: background .25s, color .25s;
+}
+.sb i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--canvas); font-size: 12px; font-weight: 700; }
+.sb.on { background: var(--ink); color: var(--on-dark); }
+.sb.on i { background: var(--cobalt); color: var(--on-dark); }
+.step { padding-block: clamp(48px, 6vw, 88px); border-top: 1px solid var(--hair); }
+.step:first-of-type { border-top: 0; }
+.step-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: start; margin-top: 32px; }
+@media (max-width: 860px) { .step-grid { grid-template-columns: 1fr; } }
+.facts { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; }
+.facts li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 14px; color: var(--charcoal); }
+.facts li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; margin-top: 8px; background: var(--cobalt); }
+.facts li.p::before { background: var(--purple); }
+.facts li.d::before { background: var(--charcoal); }
+.facts b { color: var(--ink); }
+
+.bytes .row + .row { margin-top: 18px; }
+.bytes .row .nm { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; margin-bottom: 8px; color: var(--charcoal); }
+.bytes .row.zen .nm { color: var(--cobalt); }
+.bytes .track { height: 22px; position: relative; }
+.bytes .track i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 100%); background: var(--bar-bf16); border-radius: 8px; }
+.bytes .row.b8 .track i { background: var(--bar-o4); }
+.bytes .row.zen .track i { background: var(--cobalt); }
+
+.window { display: flex; gap: 4px; flex-wrap: nowrap; margin-top: 8px; }
+.window i { flex: 1; min-width: 0; height: 30px; border-radius: 5px; background: var(--cobalt); }
+.window i.n { background: var(--ink); }
+.window i.c { background: var(--canvas); box-shadow: inset 0 0 0 2px var(--ink); }
+.window-labels { display: grid; grid-template-columns: 17fr 4fr; gap: 4px; margin-top: 10px; font-size: 13px; font-weight: 600; }
+.window-labels span:first-child { color: var(--cobalt); }
+.window-labels span:last-child { color: var(--ink); text-align: right; }
+.lane { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: center; }
+.lane + .lane, .state + .lane, .lane + .state { margin-top: 14px; }
+.lane-tag { font-size: 13px; font-weight: 700; color: var(--cobalt); }
+.lane.b8 .lane-tag { color: var(--ink); }
+.ops { display: flex; align-items: stretch; gap: 22px; }
+.op {
+  position: relative; flex: 1; min-width: 0; border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700; line-height: 1.3;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+}
+.op small { font-weight: 500; font-size: 12.5px; opacity: .8; }
+.op + .op::before { content: "→"; position: absolute; left: -18px; top: 50%; transform: translateY(-50%); color: var(--stone); font-weight: 600; }
+.op-ink { background: var(--ink); color: var(--on-dark); }
+.op-purple { background: var(--purple-tint); color: var(--purple-ink); box-shadow: inset 0 0 0 1.5px var(--purple); }
+.op-line { background: var(--canvas); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--cobalt); }
+.op-line.dk { box-shadow: inset 0 0 0 1.5px var(--hair-strong); }
+.op .n { position: absolute; top: -10px; left: -8px; width: 22px; height: 22px; border-radius: 50%; background: var(--cobalt); color: var(--on-dark); font-size: 12px; display: grid; place-items: center; }
+.op.wide { flex: 2.2; }
+.state { margin-left: 106px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 12px 16px; border-radius: 14px; background: var(--canvas); box-shadow: inset 0 0 0 1.5px var(--hair-strong); font-size: 14px; color: var(--charcoal); }
+.state em { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 16px; color: var(--ink); }
+.state .out { margin-left: auto; font-weight: 700; color: var(--ink); }
+@media (max-width: 760px) {
+  .lane { grid-template-columns: 1fr; gap: 10px; }
+  .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .op + .op::before { display: none; }
+  .state { margin-left: 0; }
+  .op.wide { grid-column: 1 / -1; }
+}
+
+.chart svg { width: 100%; height: auto; display: block; min-width: 540px; }
+.chart text { font-family: var(--font); fill: var(--steel); font-size: 15px; }
+.chart .grid { stroke: var(--canvas); stroke-width: 2; }
+.chart .axis0 { stroke: var(--hair-strong); stroke-width: 1.5; }
+.chart .ln { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.chart .l-sa3 { stroke: var(--critical); stroke-width: 3.5; }
+.chart .l-one { stroke: var(--stone); stroke-width: 2.5; stroke-dasharray: 7 7; }
+.chart .l-zen { stroke: var(--cobalt); stroke-width: 4; }
+.chart .t-sa3 { fill: var(--critical); font-weight: 700; }
+.chart .t-zen { fill: var(--cobalt); font-weight: 700; }
+.chart .t-one { fill: var(--steel); font-weight: 600; }
+.chart .dot-sa3 { fill: var(--canvas); stroke: var(--critical); stroke-width: 3; }
+.chart .dot-zen { fill: var(--canvas); stroke: var(--cobalt); stroke-width: 3; }
+.chart .draw { transition: stroke-dashoffset 1.6s var(--ease); }
+.fix-card { background: var(--purple-tint); border-radius: 24px; padding: clamp(20px, 2.6vw, 30px); }
+.fix-card .k { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--purple-ink); }
+.fix { display: grid; grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.1fr); gap: 8px; align-items: baseline; font-size: 15px; }
+.fix + .fix { margin-top: 10px; }
+.fix span:first-child { color: var(--charcoal); }
+.fix span:nth-child(2) { color: var(--stone); }
+.fix span:last-child { color: var(--purple-ink); font-weight: 700; }
+.fix em, .formula em { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+.formula { margin-top: 20px; padding: 14px 16px; border-radius: 14px; background: var(--canvas); }
+.formula b { font-size: 20px; font-weight: 500; color: var(--ink); }
+.formula p { margin: 4px 0 0; font-size: 13px; color: var(--steel); }
+.minus30 { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+.minus30 b { font-size: clamp(40px, 4.4vw, 56px); font-weight: 500; color: var(--critical); letter-spacing: -0.03em; line-height: 1; }
+.minus30 span { font-size: 14px; color: var(--steel); }
+
+.kernel { position: relative; border-radius: 24px; overflow: hidden; background: var(--canvas); box-shadow: inset 0 0 0 1px var(--hair); }
+.kernel video { width: 100%; aspect-ratio: 1120 / 478; object-fit: cover; }
+.k-notes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+.k-notes div { border-top: 2px solid var(--ink); padding-top: 12px; font-size: 15px; color: var(--charcoal); }
+.k-notes div b { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+.k-notes div.c { border-top-color: var(--cobalt); }
+.k-notes div.p { border-top-color: var(--purple); }
+@media (max-width: 860px) { .k-notes { grid-template-columns: 1fr 1fr; } }
+
+.tops { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; align-items: stretch; margin-top: clamp(48px, 6vw, 88px); }
+@media (max-width: 860px) { .tops { grid-template-columns: 1fr; } }
+.tops-num { display: flex; flex-direction: column; justify-content: center; }
+.tops-num .big { font-size: clamp(96px, 13vw, 176px); font-weight: 500; letter-spacing: -0.05em; line-height: .9; }
+.tops-num .unit { font-size: clamp(26px, 3vw, 36px); color: var(--cobalt); font-weight: 500; margin-top: 6px; }
+.tops-num p { margin: 22px 0 0; font-size: clamp(20px, 2vw, 26px); font-weight: 500; line-height: 1.25; max-width: 16ch; }
+.vbars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 2vw, 24px); align-items: end; height: 300px; }
+.vbar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 8px; min-width: 0; }
+.vbar b { font-size: 17px; font-weight: 700; color: var(--charcoal); }
+.vbar i { width: 100%; max-width: 86px; height: calc(var(--v) * 230px); border-radius: 12px 12px 4px 4px; background: var(--bar-bf16); display: block; }
+.vbar.b8 i { background: var(--bar-b8); }
+.vbar.o4 i { background: var(--bar-o4); }
+.vbar.zen i { background: var(--cobalt); }
+.vbar.zen b { color: var(--cobalt); }
+.vbar-names { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 2vw, 24px); margin-top: 10px; font-size: 13px; color: var(--steel); text-align: center; }
+.vbar-names span:last-child { color: var(--cobalt); font-weight: 700; }
+
+/* ---------- drop-in, film, paper ---------- */
+.models-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 100px; background: var(--soft); font-size: 14px; font-weight: 600; color: var(--charcoal); }
+.chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--bar-b8); }
+.chip.glue i { background: var(--cobalt); }
+pre.code {
+  margin: 0; padding: 22px 24px; border-radius: 20px; background: var(--ink-deep); color: #e6edf3; overflow-x: auto;
+  font: 14px/1.7 var(--mono);
+}
+.code .c { color: #8b98a7; }
+.code .k { color: #7fb6ff; }
+.code .s { color: #e8c58a; }
+.film video { width: 100%; border-radius: 24px; background: var(--panel); aspect-ratio: 16 / 9; }
+.paper-title { font-size: clamp(22px, 2.4vw, 30px); font-weight: 600; line-height: 1.25; max-width: 30ch; letter-spacing: -0.012em; }
+.bib { position: relative; margin-top: 24px; }
+.bib pre { margin: 0; padding: 22px 24px; border-radius: 20px; background: var(--soft); color: var(--charcoal); overflow-x: auto; font: 13.5px/1.7 var(--mono); }
+.copy { position: absolute; top: 12px; right: 12px; height: 34px; padding: 0 14px; border-radius: 100px; border: 1.5px solid var(--hair-strong); background: var(--canvas); font: 700 13px/1 var(--font); cursor: pointer; color: var(--ink); }
+.copy:hover { border-color: var(--ink); }
+footer { border-top: 1px solid var(--hair); padding-block: 28px; font-size: 14px; color: var(--steel); }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+footer a { text-decoration: none; font-weight: 600; color: var(--ink); }
+
+/* ---------- affiliations ---------- */
+.affils { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 40px; margin-top: 26px; }
+.affils.left { justify-content: flex-start; margin-top: 20px; gap: 14px 32px; }
+.affil { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-deep); text-decoration: none; transition: opacity .2s; }
+.affil:hover { opacity: .72; }
+.authors sup { font-size: .62em; font-weight: 600; color: var(--steel); margin-left: 1px; line-height: 0; }
+.affil .an { align-self: flex-start; font-size: 12px; font-weight: 700; color: var(--steel); line-height: 1; margin-right: -4px; }
+.affil img { display: block; }
+.affil-az img { height: 34px; width: auto; }
+.affil-ts img { height: 42px; width: 42px; }
+.affil-ts span { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.affil-fi svg { width: 26px; height: 26px; display: block; fill: currentColor; }
+.affil-fi span { font-size: 18px; font-weight: 500; letter-spacing: -0.4px; white-space: nowrap; }
+@media (max-width: 480px) {
+  .affils { gap: 14px 24px; }
+  .affil-az img { height: 28px; }
+  .affil-ts img { height: 34px; width: 34px; }
+  .affil-ts span { font-size: 15px; }
+  .affil-fi span { font-size: 16px; }
+}
+
+/* ---------- interactions ---------- */
+:root { --critical-glow: #ff8da0; }
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--cobalt); transform-origin: left center; transform: scaleX(var(--read, 0)); pointer-events: none; }
+.nav a.on:not(.nav-cta) { color: var(--ink); background: var(--soft); }
+.btn-sm { height: 40px; padding: 0 18px; font-size: 14px; }
+.btn:disabled { opacity: .45; cursor: default; }
+.seg { display: inline-flex; align-self: flex-start; padding: 3px; border-radius: 100px; background: var(--canvas); box-shadow: inset 0 0 0 1px var(--hair); }
+.seg button { height: 30px; padding: 0 12px; border-radius: 100px; border: 0; background: transparent; font: 600 13px/1 var(--font); color: var(--steel); cursor: pointer; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-dark); }
+.rr.anim .track i { transition: transform .8s var(--ease); }
+
+.ctl { display: flex; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.play { width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0; background: var(--ink); color: var(--on-dark); display: grid; place-items: center; cursor: pointer; flex: none; }
+.play:hover { background: var(--ink-deep); }
+.play svg { width: 14px; height: 14px; fill: currentColor; display: block; }
+.ctl .tc { font-size: 14px; font-weight: 600; color: var(--charcoal); min-width: 84px; }
+.scrub { flex: 1; min-width: 120px; -webkit-appearance: none; appearance: none; height: 24px; background: transparent; cursor: pointer; margin: 0; }
+.scrub::-webkit-slider-runnable-track { height: 4px; border-radius: 100px; background: linear-gradient(90deg, var(--ink) calc(var(--t, 0) * 100%), var(--hair) 0); }
+.scrub::-moz-range-track { height: 4px; border-radius: 100px; background: linear-gradient(90deg, var(--ink) calc(var(--t, 0) * 100%), var(--hair) 0); }
+.scrub::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); margin-top: -6px; border: 3px solid var(--canvas); box-shadow: 0 0 0 1px var(--hair-strong); }
+.scrub::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); border: 3px solid var(--canvas); }
+.hint { margin: 12px 0 0; font-size: 13px; color: var(--steel); }
+
+.bv { position: relative; min-width: 0; cursor: crosshair; }
+.lens { position: absolute; left: 50%; top: 50%; width: 176px; height: 176px; border-radius: 50%; pointer-events: none; z-index: 2; opacity: 0; transform: translate(-50%, -50%) scale(.8); transition: opacity .2s, transform .25s var(--ease); background: var(--panel); box-shadow: 0 0 0 3px var(--canvas), 0 12px 32px rgba(10, 19, 23, .3); }
+.blur.lensing .lens { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.bv-red .lens { box-shadow: 0 0 0 3px var(--critical), 0 12px 32px rgba(10, 19, 23, .3); }
+.bv-zen .lens { box-shadow: 0 0 0 3px var(--cobalt), 0 12px 32px rgba(10, 19, 23, .3); }
+@media (max-width: 640px) { .lens { width: 92px; height: 92px; } }
+
+.detail { margin: 16px 0 0; min-height: 1.5em; font-size: 14px; color: var(--steel); }
+.detail b { color: var(--ink); font-weight: 700; }
+.detail .c { color: var(--cobalt); font-weight: 700; }
+.hb { border-radius: 8px; transition: opacity .25s; cursor: default; }
+.base-wrap.hovering .hb:not(.on) { opacity: .35; }
+
+.run-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.how .rank { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--on-dark); font-size: 12px; font-weight: 700; opacity: 0; transform: scale(.5); transition: opacity .3s, transform .35s var(--ease); }
+.how tr.zen .rank { background: var(--cobalt); }
+.how tr.finished .rank { opacity: 1; transform: none; }
+.how tr.running .step-pill:not(.none), .how tr.running .prec { animation: busy .8s ease-in-out infinite; }
+@keyframes busy { 50% { transform: scale(1.07); } }
+
+.ring-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.ring-ctl { display: flex; align-items: center; gap: 8px; }
+.ring-status { margin: 16px 0 0; min-height: 3em; font-size: 14px; color: var(--charcoal); }
+.ring-status b { color: var(--cobalt); }
+.window i { position: relative; transition: flex-grow .6s var(--ease), margin .6s var(--ease), opacity .5s, background-color .4s, box-shadow .4s; }
+.window i.gone { flex-grow: .0001; opacity: 0; margin-right: -4px; }
+.window i.flash { animation: write .8s var(--ease); }
+@keyframes write { 0% { transform: translateY(-5px); box-shadow: 0 0 0 0 rgba(0, 100, 224, .55); } 100% { transform: none; box-shadow: 0 0 0 12px rgba(0, 100, 224, 0); } }
+@media (min-width: 900px) {
+  .window i::after { content: attr(data-f); position: absolute; inset: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; font-style: normal; color: var(--on-dark); }
+  .window i.c::after { color: var(--ink); }
+}
+
+.chart { position: relative; }
+.chart [data-s] { transition: opacity .3s; }
+.chart .draw { transition: stroke-dashoffset 1.6s var(--ease), opacity .3s; }
+.chart .off { opacity: 0; }
+.chart .cross { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.chart .hov { pointer-events: none; transition: opacity .15s; }
+.chart .hit { cursor: crosshair; }
+.lg { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.lg button { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 100px; border: 1.5px solid var(--hair-strong); background: var(--canvas); font: 600 13px/1 var(--font); color: var(--charcoal); cursor: pointer; transition: opacity .2s; }
+.lg button i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+.lg button[aria-pressed="false"] { opacity: .45; }
+.tip { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; background: var(--ink); color: var(--on-dark); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.55; white-space: nowrap; opacity: 0; transition: opacity .15s; }
+.tip.on { opacity: 1; }
+.tip b { display: block; color: var(--on-dark-dim); font-size: 12px; font-weight: 600; }
+.tip .tip-free { color: var(--critical-glow); }
+.tip .tip-one { color: var(--on-dark-dim); }
+.tip .tip-zen { color: var(--cobalt-glow); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .sheen, .why .arc { animation: none; }
+  .window i.flash, .how tr.running .step-pill, .how tr.running .prec { animation: none; }
+  .window i, .rr.anim .track i { transition: none; }
+  .reveal, .mask .ln > span, .grow i, .growy i, .chart .draw { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#hero" aria-label="ZenAttention, back to top">ZenAttention<i></i></a>
+    <nav class="nav" aria-label="Sections">
+      <a class="hide-sm" href="#results">Results</a>
+      <a class="hide-sm" href="#method">Method</a>
+      <a class="hide-sm" href="https://github.com/wrencanfly/ZenAttention" target="_blank" rel="noopener">Code</a>
+      <a class="nav-cta" href="#paper">Paper</a>
+    </nav>
+  </div>
+  <span class="progress" id="progress" aria-hidden="true"></span>
+</header>
+
+<main>
+  <!-- icons: Simple Icons (CC0-1.0) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-arxiv" viewBox="0 0 24 24"><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></symbol>
+  </svg>
+
+  <!-- ================= hero ================= -->
+  <section class="hero" id="hero">
+    <div class="wrap">
+      <h1 class="wordmark" aria-label="ZenAttention"><span class="wm-text" id="wm-text">ZenAttention</span><span class="wm-block" id="wm-block"></span></h1>
+      <p class="tagline">4-bit attention on a 4-bit KV cache.</p>
+      <p class="lede">Streaming video models attend to a cache of past frames at every denoising step. ZenAttention writes that cache once in NVFP4 and computes attention directly on the stored 4-bit data. Closed-form corrections keep the output at the quality of 8-bit attention.</p>
+      <div class="cta">
+        <a class="btn btn-ink" href="#paper"><svg class="ic" aria-hidden="true"><use href="#i-arxiv"/></svg>Read the paper</a>
+        <a class="btn btn-line" href="https://github.com/wrencanfly/ZenAttention" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg>Get the code</a>
+        <a class="btn btn-line" href="#film">Watch the film</a>
+      </div>
+      <p class="authors"><span>Yingwei Song<sup>1,3</sup></span><span>Tony Zhu<sup>2</sup></span><span>Kelly Peng<sup>3</sup></span><span>Yuan Gao</span><span>Huanrui Yang<sup>1,3</sup></span></p>
+      <div class="affils" id="affils" aria-label="Affiliations"></div>
+    </div>
+  </section>
+
+  <!-- ================= race ================= -->
+  <section class="scene" id="results">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="mask"><span class="ln"><span>The same one-minute video,</span></span><span class="ln"><span class="hl">with four attention kernels.</span></span></h2>
+      </div>
+      <div class="race-ctx">
+        <span class="pill pill-ink">LongLive 2.0 · 5B</span>
+        <span class="ctx">The SOTA long-video model · 64 s at 704×1280 · one RTX 5090 · same prompt and seed</span>
+      </div>
+      <div class="prompt">
+        <span class="prompt-text">A stylish woman strolls down a bustling Tokyo street …</span>
+        <button class="gen" id="race-go" type="button">Generate</button>
+      </div>
+      <div class="race-grid">
+        <div class="race-panels" id="race-panels"></div>
+        <aside class="card rail">
+          <div class="seg" role="group" aria-label="Linear layers of the model" id="rail-mode">
+            <button type="button" aria-pressed="true" data-mode="bf16">bf16 layers</button>
+            <button type="button" aria-pressed="false" data-mode="w4a4">W4A4 layers</button>
+          </div>
+          <div>
+            <div class="label">Denoising time, 64 s of video</div>
+            <div class="rail-big num" style="margin-top:10px"><span class="sheen" id="rail-big">1.53×</span></div>
+            <div class="ctx" style="margin-top:6px" id="rail-cap">faster than bf16 attention, with 7 GiB less peak GPU memory</div>
+          </div>
+          <div class="rail-rows" id="race-rows"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= four claims ================= -->
+  <section class="scene" aria-label="Summary">
+    <div class="wrap">
+      <div class="claims reveal">
+        <div class="claim">
+          <div class="k">Fast</div>
+          <div class="v num"><span class="sheen">628</span><small>TOPS</small></div>
+          <p>per attention call on an RTX 5090, 1.45× SageAttention2++. Up to 1.89× faster denoising than bf16.</p>
+        </div>
+        <div class="claim">
+          <div class="k">General</div>
+          <div class="v num">8<small>models</small></div>
+          <p>streaming video and world models from 1.3B to 5B, one kernel, no retraining.</p>
+        </div>
+        <div class="claim">
+          <div class="k">Small</div>
+          <div class="v num">⅓<small>KV cache</small></div>
+          <p>33–35% of the bf16 cache: 3.23 GiB instead of 9.67 GiB on LongLive-2.0-5B.</p>
+        </div>
+        <div class="claim">
+          <div class="k">Faithful</div>
+          <div class="v num">0.7%</div>
+          <p>Latent detail stays within 0.7% of bf16 on all eight models. SageAttention3 loses 4–28%.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= three models ================= -->
+  <section class="scene" id="models">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="mask"><span class="ln"><span>Faster, with</span></span><span class="ln"><span class="hl">lower GPU memory.</span></span></h2>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Model" id="model-tabs"></div>
+      <p class="ctx" id="model-ctx" style="margin:0 0 18px"></p>
+      <div class="trio" id="model-trio"></div>
+      <div class="ctl" id="model-time">
+        <button class="play" type="button" aria-label="Pause"></button>
+        <span class="tc num">0:00 / 1:00</span>
+        <input class="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in the video">
+        <span class="pill pill-ink num sp">25× speed</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= eight models ================= -->
+  <section class="scene">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="mask"><span class="ln"><span>Faster on eight streaming video models,</span></span><span class="ln"><span class="hl">with less GPU memory.</span></span></h2>
+      </div>
+      <div class="two">
+        <div class="card reveal">
+          <p class="card-title">Self-attention speed against 8-bit attention (SageAttention2++)</p>
+          <div class="base-wrap" id="speed-bars"></div>
+          <div class="base-note"><span></span><span id="base-note-label"></span><span></span></div>
+          <p class="detail" id="speed-detail">Hover a model to see its self-attention time per rollout.</p>
+        </div>
+        <div class="card reveal">
+          <p class="card-title">Peak GPU memory while denoising a one-minute video</p>
+          <div id="mem-bars"></div>
+          <div class="legend"><span><i style="background:var(--bar-bf16)"></i>bf16 attention</span><span><i style="background:var(--cobalt)"></i>ZenAttention</span></div>
+        </div>
+      </div>
+      <div class="stat-line reveal"><b class="num">2.6–3.5×</b><span>faster self-attention than bf16 (FlashAttention2) on the same eight models.</span></div>
+    </div>
+  </section>
+
+  <!-- ================= SageAttention3 ================= -->
+  <section class="scene">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="mask"><span class="ln"><span>Plain 4-bit attention is as fast as 8-bit.</span></span><span class="ln"><span class="red">But the picture blurs as the video goes on.</span></span></h2>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Example" id="blur-tabs"></div>
+      <div class="trio-heads"><span>bf16 attention</span><span class="h-red">SageAttention3<small>4-bit, no correction</small></span><span class="h-zen">ZenAttention<small>4-bit, corrected</small></span></div>
+      <div class="blur" id="blur-row"></div>
+      <div class="ctl" id="blur-time">
+        <button class="play" type="button" aria-label="Pause"></button>
+        <span class="tc num">0:00</span>
+        <input class="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in the video">
+        <span class="pill pill-ink num sp">10× speed</span>
+        <span class="pill pill-soft">Self-Forcing · 1.3B</span>
+      </div>
+      <p class="hint">Hover or tap a video to magnify the same spot in all three. Pause or drag the bar to stop on any frame.</p>
+    </div>
+  </section>
+
+  <!-- ================= VBench ================= -->
+  <section class="scene">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="mask"><span class="ln"><span>Faster, with</span></span><span class="ln"><span class="hl">the same quality.</span></span></h2>
+      </div>
+      <div class="two-b">
+        <div class="card reveal">
+          <p class="card-title">VBench-Long · LongLive-2.0-5B · 32 MovieGen prompts, 60 s at 704×1280</p>
+          <div class="scroll-x">
+            <table class="vb" id="vb-table"></table>
+          </div>
+        </div>
+        <div class="card reveal">
+          <div class="zero num"><span class="sheen">0</span><small>of 21</small></div>
+          <p class="ctx" style="margin:8px 0 22px">VBench cells that differ from bf16. Self-Forcing, all 946 VBench prompts.</p>
+          <div id="vb-dots"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= method: why ================= -->
+  <section class="scene" id="method">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="mask"><span class="ln"><span>Every new chunk attends to</span></span><span class="ln"><span class="hl">every cached frame.</span></span></h2>
+        <p class="sub">At every denoising step, in every layer. The cache grows with the video, so attention becomes the largest cost of a long rollout.</p>
+      </div>
+      <div class="why reveal">
+        <svg viewBox="0 0 1200 290" role="img" aria-label="Seven cached frames on the left, the chunk being denoised on the right, with attention arcs from the chunk to every cached frame" id="why-svg"></svg>
+        <div class="why-labels"><span>KV cache: keys and values of the frames already generated</span><b>Chunk being denoised</b></div>
+      </div>
+      <div class="big-stat reveal"><b class="num">78.7<small>s</small></b><span>of self-attention over this cache for 64 s of LongLive 2.0 video, in bf16.</span></div>
+    </div>
+  </section>
+
+  <!-- ================= method: approaches ================= -->
+  <section class="scene">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="mask"><span class="ln"><span>Store once in 4-bit.</span></span><span class="ln"><span class="hl">Compute on it as stored.</span></span></h2>
+        <p class="sub">What each method does at every attention call. LongLive-2.0-5B, 32-frame cache window, one RTX 5090.</p>
+      </div>
+      <div class="run-row reveal">
+        <button class="btn btn-ink btn-sm" id="how-run" type="button">Run the 64 s video</button>
+        <span class="hint" style="margin:0">Each bar fills at its measured self-attention time, 20× faster than real time.</span>
+      </div>
+      <div class="scroll-x reveal">
+        <table class="how" id="how-table"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= method: four steps ================= -->
+  <section aria-label="How ZenAttention works">
+    <div class="stepbar">
+      <div class="wrap stepbar-in" id="stepbar">
+        <a class="sb on" href="#step-1"><i>1</i>Write once</a>
+        <a class="sb" href="#step-2"><i>2</i>Two tiers, one softmax</a>
+        <a class="sb" href="#step-3"><i>3</i>Bias corrections</a>
+        <a class="sb" href="#step-4"><i>4</i>Inside the kernel</a>
+      </div>
+    </div>
+    <div class="wrap">
+      <!-- step 1 -->
+      <div class="step" id="step-1" data-step="0">
+        <h3 class="mask"><span class="ln"><span>Write each chunk once,</span></span><span class="ln"><span class="hl">as 4-bit records.</span></span></h3>
+        <div class="step-grid">
+          <ul class="facts reveal">
+            <li><span><b>Keys:</b> mean removed, a 4-bit residual with one 8-bit scale per 16 values.</span></li>
+            <li><span><b>Values:</b> 4-bit, with one scale per 16 tokens and a gain per channel.</span></li>
+            <li class="p"><span><b>A few statistics per key</b> are stored with the record. The corrections read them later.</span></li>
+            <li class="d"><span><b>The newest frame</b> is also kept at 8 bits.</span></li>
+            <li><span>Sliding the window moves an index. Nothing is quantised again.</span></li>
+          </ul>
+          <div class="card bytes reveal">
+            <p class="card-title">Bytes per key and head</p>
+            <div class="row grow"><div class="nm"><span>bf16 cache</span><span class="num">512 B</span></div><div class="track"><i style="--v:1"></i></div></div>
+            <div class="row b8 grow"><div class="nm"><span>8-bit cache</span><span class="num">258 B</span></div><div class="track"><i style="--v:.504;--d:1"></i></div></div>
+            <div class="row zen grow"><div class="nm"><span>ZenAttention records</span><span class="num">177 B</span></div><div class="track"><i style="--v:.346;--d:2"></i></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- step 2 -->
+      <div class="step" id="step-2" data-step="1">
+        <h3 class="mask"><span class="ln"><span>One kernel, two precision tiers,</span></span><span class="ln"><span class="hl">one online softmax.</span></span></h3>
+        <div class="card reveal" style="margin-top:32px">
+          <div class="ring-head">
+            <p class="card-title" style="margin:0">The 21-frame cache window of a Self-Forcing rollout, split by frame age</p>
+            <div class="ring-ctl">
+              <button class="play" id="ring-auto" type="button" aria-label="Pause"></button>
+              <button class="btn btn-line btn-sm" id="ring-next" type="button">Next chunk</button>
+            </div>
+          </div>
+          <div class="window" id="window"></div>
+          <div class="window-labels"><span>FP4 tier: 17 older frames, read as stored</span><span>8-bit tier: newest frame + current chunk</span></div>
+          <p class="ring-status" id="ring-status" aria-live="polite"></p>
+          <div style="margin-top:34px">
+            <div class="lane">
+              <span class="lane-tag">FP4 tier</span>
+              <div class="ops">
+                <div class="op op-ink"><span class="n">1</span>FP4 product<small>with the stored keys</small></div>
+                <div class="op op-purple"><span class="n">2</span><span><em style="font-family:Georgia,serif">S</em> = (β/α)·<em style="font-family:Georgia,serif">A</em> + <em style="font-family:Georgia,serif">C</em></span><small>one FMA per score</small></div>
+                <div class="op op-line"><span class="n">3</span>Online softmax<small>dithered rounding to 4 bits</small></div>
+                <div class="op op-ink"><span class="n">4</span>FP4 product<small>with the stored values</small></div>
+              </div>
+            </div>
+            <div class="state">
+              <span>One state per row, both tiers update it:</span>
+              <span><em>m</em> running row max</span>
+              <span><em>ℓ</em> sum of rounded weights</span>
+              <span><em>O</em> output sum</span>
+              <span class="out">→ <em>O</em> / <em>ℓ</em></span>
+            </div>
+            <div class="lane b8">
+              <span class="lane-tag">8-bit tier</span>
+              <div class="ops">
+                <div class="op op-ink">INT8 product</div>
+                <div class="op op-line dk wide">The same online softmax, weights rounded to 8 bits</div>
+                <div class="op op-ink">FP8 product</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- step 3 -->
+      <div class="step" id="step-3" data-step="2">
+        <h3 class="mask"><span class="ln"><span>4-bit error compounds through the cache.</span></span><span class="ln"><span class="pur">ZenAttention corrects it inside the kernel.</span></span></h3>
+        <div class="two" style="margin-top:32px">
+          <div class="card chart reveal">
+            <p class="card-title">Latent detail against bf16, chunk by chunk · Self-Forcing, 8 scenes</p>
+            <div class="scroll-x"><svg viewBox="0 0 760 380" id="comp-svg" role="img" aria-label="Line chart. SageAttention3 through the cache falls to minus 30 percent by chunk 14; SageAttention3 in one step stays near minus 9 percent; ZenAttention stays near 0."></svg></div>
+            <div class="lg" id="comp-lg"></div>
+            <div class="tip" id="comp-tip" aria-hidden="true"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+            <div class="card reveal">
+              <div class="minus30"><b class="num">−30%</b><span>detail by chunk 14 with SageAttention3, three times its one-step loss of −9%</span></div>
+              <p class="ctx" style="margin:0">4-bit errors are biased, not random. The cache feeds each chunk's error into the next chunk.</p>
+            </div>
+            <div class="fix-card reveal">
+              <div class="k">Each bias and its closed-form fix</div>
+              <div style="margin-top:16px">
+                <div class="fix"><span>shrunk <em>q</em>, <em>k</em></span><span>→</span><span>× <em>β</em>/<em>α</em> rescale</span></div>
+                <div class="fix"><span>Jensen bias of <em>e<sup>S</sup></em></span><span>→</span><span>− ½<em>σ</em>² in <em>C</em></span></div>
+                <div class="fix"><span>dead zone of rounded <em>P</em></span><span>→</span><span>dithered rounding</span></div>
+                <div class="fix"><span>unrounded row sum</span><span>→</span><span><em>ℓ</em> = Σ rounded <em>P</em></span></div>
+                <div class="fix"><span>large norms</span><span>→</span><span>mean/residual split</span></div>
+              </div>
+              <div class="formula"><b><em>S</em> = (<em>β</em>/<em>α</em>) <em>A</em> + <em>C</em></b><p>One FMA per score, from the statistics stored with the records.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- step 4 -->
+      <div class="step" id="step-4" data-step="3">
+        <h3 class="mask"><span class="ln"><span>Inside the kernel.</span></span><span class="ln"><span class="hl">One thread block per SM.</span></span></h3>
+        <div class="kernel reveal" style="margin-top:32px">
+          <video muted loop playsinline preload="metadata" data-auto src="media/kernel.mp4" aria-label="3D animation of one streaming multiprocessor running ZenAttention"></video>
+        </div>
+        <div class="k-notes reveal">
+          <div><b>Producer warp</b>Bulk-copies 4-bit records into 64-key stages in shared memory.</div>
+          <div class="c"><b>11 consumer warps</b>16 query rows each, tensor cores read every stage.</div>
+          <div class="c"><b>8-bit tiles first</b>then FP4 tiles, into one online softmax.</div>
+          <div class="p"><b>One FMA per score</b>The correction runs right after the matrix product.</div>
+        </div>
+
+        <div class="tops">
+          <div class="tops-num reveal">
+            <div class="big num sheen">628</div>
+            <div class="unit">TOPS</div>
+            <p>1.45× faster than SageAttention2++</p>
+            <p class="cap" style="font-size:14px;max-width:none">One attention call · 4.7K queries × 23.4K keys · RTX 5090</p>
+          </div>
+          <div class="card reveal">
+            <div class="vbars growy" id="tops-bars"></div>
+            <div class="vbar-names"><span>FlashAttention2</span><span>SageAttention3</span><span>SageAttention2++</span><span>ZenAttention</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= drop-in ================= -->
+  <section class="scene" style="padding-top:clamp(72px,9vw,128px)">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="mask"><span class="ln"><span>Drop-in for mainstream</span></span><span class="ln"><span class="hl">streaming video models.</span></span></h2>
+        <p class="sub">One call before inference. No retraining, and the model's weights stay as they are. Runs on GPUs with FP4 tensor cores: RTX 50 series and RTX PRO Blackwell.</p>
+      </div>
+      <div class="two">
+        <pre class="code reveal"><span class="k">from</span> integrations.self_forcing <span class="k">import</span> install   <span class="c"># or integrations.longlive, integrations.longlive2</span>
+install(pipeline.generator.model, pipeline)     <span class="c"># once, before pipeline.inference(...)</span>
+
+<span class="k">from</span> zen_attention <span class="k">import</span> KernelCache
+cache = KernelCache(heads=<span class="s">12</span>, slots=<span class="s">6</span>, frame_len=<span class="s">1560</span>, frames_per_chunk=<span class="s">3</span>)
+cache.write(k_chunk, v_chunk, slot)   <span class="c"># once, when a chunk is finished</span>
+out = cache.attend(q, k_cur, v_cur)   <span class="c"># every denoising step</span></pre>
+        <div class="reveal">
+          <p class="label" style="margin:0">Measured on eight models</p>
+          <div class="models-chips">
+            <span class="chip glue"><i></i>Self-Forcing</span>
+            <span class="chip glue"><i></i>LongLive-1.3B</span>
+            <span class="chip glue"><i></i>LongLive-2.0-5B</span>
+            <span class="chip"><i></i>Causal-Forcing</span>
+            <span class="chip"><i></i>Context-Forcing</span>
+            <span class="chip"><i></i>CausVid</span>
+            <span class="chip"><i></i>LingBot-World v2</span>
+            <span class="chip"><i></i>ABot-World-0</span>
+          </div>
+          <div class="legend"><span><i style="background:var(--cobalt);border-radius:50%"></i>integration included</span><span><i style="background:var(--bar-b8);border-radius:50%"></i>kernel unchanged, no glue code yet</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= film ================= -->
+  <section class="scene film" id="film">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="mask"><span class="ln"><span>The launch film.</span></span></h2>
+      </div>
+      <video class="reveal" controls playsinline preload="none" poster="media/film_poster.jpg" src="media/film.mp4" aria-label="ZenAttention launch film, 103 seconds"></video>
+    </div>
+  </section>
+
+  <!-- ================= paper ================= -->
+  <section class="scene" id="paper">
+    <div class="wrap">
+      <div class="two" style="align-items:start">
+        <div class="reveal">
+          <p class="label" style="margin:0 0 12px">Paper</p>
+          <p class="paper-title" style="margin:0">ZenAttention: 4-bit Attention Directly on a Quantized KV Cache for Streaming Video Diffusion</p>
+          <p class="authors" style="margin-top:16px"><span>Yingwei Song<sup>1,3</sup></span><span>Tony Zhu<sup>2</sup></span><span>Kelly Peng<sup>3</sup></span><span>Yuan Gao</span><span>Huanrui Yang<sup>1,3</sup></span></p>
+          <div class="affils left" id="affils-paper" aria-label="Affiliations"></div>
+          <div class="cta" style="justify-content:flex-start;margin-top:24px">
+            <span class="btn btn-line" aria-disabled="true"><svg class="ic" aria-hidden="true"><use href="#i-arxiv"/></svg>arXiv · coming soon</span>
+            <a class="btn btn-ink" href="https://github.com/wrencanfly/ZenAttention" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+          </div>
+        </div>
+        <div class="bib reveal">
+          <button class="copy" id="copy-bib" type="button">Copy</button>
+<pre id="bibtex">@article{song2026zenattention,
+  title   = {ZenAttention: 4-bit Attention Directly on a
+             Quantized KV Cache for Streaming Video Diffusion},
+  author  = {Song, Yingwei and Zhu, Tony and Peng, Kelly and
+             Gao, Yuan and Yang, Huanrui},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ZenAttention · Apache-2.0</span>
+    <a href="https://yingwei.io" target="_blank" rel="noopener">yingwei.io</a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+  /* ---------------- data (every number from the paper and the release docs) ---------------- */
+  const RACE = [
+    {name: 'FlashAttention2', sub: 'bf16 attention', src: 'media/race_bf16.mp4', time: 164.55, t: '164.6', gpu: 24.34, g: '24.3'},
+    {name: 'LongLive 2.0', sub: '4-bit KV cache', src: 'media/race_kvq.mp4', time: 164.83, t: '164.8', gpu: 17.39, g: '17.4'},
+    {name: 'SageAttention2++', sub: '8-bit attention', src: 'media/race_sage2.mp4', time: 119.77, t: '119.8', gpu: 24.62, g: '24.6'},
+    {name: 'ZenAttention', sub: '4-bit attention', src: 'media/race_ours.mp4', time: 107.25, t: '107.3', gpu: 17.45, g: '17.5', zen: true},
+  ];
+  const MODELS = [
+    {id: 'll2', label: 'LongLive 2.0 · 5B', ctx: 'The SOTA long-video model · 64 s at 704×1280 · same prompt and seed · RTX 5090', clip: 'mont_p23', ff: 25, to: 50, ar: '800 / 440', speed: '1.53×',
+      rows: [['bf16 attention', '164.6 s', '24.3 GiB'], ['SageAttention2++', '119.8 s', '24.6 GiB'], ['ZenAttention', '107.3 s', '17.5 GiB']]},
+    {id: 'sf', label: 'Self-Forcing · 1.3B', ctx: 'One minute at 480×832 · same prompt and seed · RTX 5090', clip: 'sfm_p1', ff: 10, to: 20, ar: '832 / 480', speed: '1.89×',
+      rows: [['bf16 attention', '98.8 s', '10.7 GiB'], ['SageAttention2++', '63.0 s', '10.7 GiB'], ['ZenAttention', '52.2 s', '7.7 GiB']]},
+    {id: 'll13', label: 'LongLive · 1.3B', ctx: 'One minute at 480×832 · same prompt and seed · RTX 5090', clip: 'll13_p9', ff: 25, to: 50, ar: '832 / 480', speed: '1.45×',
+      rows: [['bf16 attention', '87.8 s', '18.6 GiB'], ['SageAttention2++', '69.3 s', '18.7 GiB'], ['ZenAttention', '60.7 s', '16.4 GiB']]},
+  ];
+  // Self-attention time per rollout (s): SageAttention2++, ZenAttention (paper appendix, "Time per rollout").
+  const SPEEDUP8 = [
+    ['CausVid 1.3B', 1.249, 0.833], ['Causal-Forcing 1.3B', 24.43, 16.49], ['Self-Forcing 1.3B', 25.37, 17.32],
+    ['Context-Forcing 1.3B', 24.16, 17.04], ['ABot-World-0 5B', 13.47, 9.81], ['LongLive-1.3B', 14.56, 10.82],
+    ['LongLive-2.0 5B', 68.78, 55.57], ['LingBot-World v2 1.3B', 6.53, 5.32],
+  ];
+  const MEM_PEAK = [['Self-Forcing 1.3B', 10.67, 7.67], ['LongLive-1.3B', 18.63, 16.4], ['LongLive-2.0 5B', 24.34, 17.45]];
+  const BLUR = [
+    {id: 'p19', label: 'Coastal monastery'}, {id: 'p1', label: 'Bison'}, {id: 'p9', label: 'Gold rush'}, {id: 'p29', label: 'Old man in Paris'},
+  ];
+  const VBL_DIMS = ['Subject', 'Background', 'Motion', 'Dynamic', 'Aesthetic', 'Imaging'];
+  const VBL_ROWS = [
+    ['bf16 attention', [98.05, 97.19, 99.07, 56.3, 58.7, 68.1]],
+    ['SageAttention2++ (8-bit)', [98.01, 97.22, 99.03, 50.6, 58.1, 68.0]],
+    ['LongLive 2.0 4-bit cache', [97.81, 97.07, 99.03, 55.4, 58.4, 68.5]],
+    ['ZenAttention', [98.10, 97.22, 99.09, 52.2, 59.2, 68.5], true],
+  ];
+  const VB_DOTS = [['ZenAttention', 0, 'zen'], ['SageAttention2++ (8-bit)', 0, ''], ['SageAttention3 (4-bit)', 10, 'sa3']];
+  const HOW = [
+    {m: 'FlashAttention2', s: 'bf16 attention', cache: ['bf16', '9.67 GiB'], q: 'bf16', before: 'nothing', prec: ['bf16', 'p16'], t: 78.7},
+    {m: 'LongLive 2.0', s: '4-bit KV cache', cache: ['4-bit', '2.72 GiB'], q: 'o4', before: 'de-quantise to bf16', prec: ['bf16', 'p16'], t: 84.8},
+    {m: 'SageAttention2++', s: '8-bit attention', cache: ['bf16', '9.67 GiB'], q: 'bf16', before: 're-quantise to 8-bit', prec: ['8-bit', 'p8'], t: 33.5},
+    {m: 'ZenAttention', s: '4-bit attention', cache: ['4-bit', '3.23 GiB'], q: 'zen', before: 'nothing', prec: ['4-bit', 'p4'], t: 27.3, zen: true},
+  ];
+  const COMP_SA3_FREE = [-8.86, -13.29, -15.29, -17.08, -18.55, -19.5, -28.84, -19.93, -26.49, -24.58, -21.58, -25.14, -25.07, -30.07];
+  const COMP_SA3_ONESTEP = [-8.86, -9.04, -8.53, -8.63, -8.53, -8.2, -8.8, -8.99, -8.45, -8.01, -8.05, -8.84, -8.87, -8.62];
+  const COMP_ZEN_FREE = [-0.18, -0.31, -0.31, -0.51, -0.39, -0.31, -0.14, -0.49, -0.2, -0.09, -0.07, 0.44, 0.17, 0.25];
+  const TOPS = [['FlashAttention2', 183, ''], ['SageAttention3', 432, 'o4'], ['SageAttention2++', 433, 'b8'], ['ZenAttention', 628, 'zen']];
+
+  /* ---------------- affiliations (hero and paper section) ---------------- */
+  const FI_DOTS = [[14, 14, 2.2], [26, 14, 2.2], [38, 14, 2.2], [50, 14, 2.2], [14, 26, 2.2], [26, 26, 4.4], [38, 26, 4.4], [50, 26, 2.2],
+    [14, 38, 2.2], [26, 38, 4.4], [38, 38, 4.4], [50, 38, 2.2], [14, 50, 2.2], [26, 50, 2.2], [38, 50, 2.2], [50, 50, 2.2]];
+  const AFFILS = `
+    <a class="affil affil-az" href="https://www.arizona.edu" target="_blank" rel="noopener"><sup class="an">1</sup><img src="media/logo_arizona.svg" alt="The University of Arizona"></a>
+    <a class="affil affil-ts" href="https://www.tsinghua.edu.cn/en/" target="_blank" rel="noopener"><sup class="an">2</sup><img src="media/logo_tsinghua.png" alt=""><span>Tsinghua University</span></a>
+    <a class="affil affil-fi" href="https://firstintuition.ai/" target="_blank" rel="noopener"><sup class="an">3</sup><svg viewBox="0 0 64 64" aria-hidden="true">${FI_DOTS.map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`).join('')}</svg><span>First Intuition</span></a>`;
+  $('#affils').innerHTML = AFFILS;
+  $('#affils-paper').innerHTML = AFFILS;
+
+  /* ---------------- wordmark: the cobalt block runs ahead of the letters ---------------- */
+  const wmText = $('#wm-text'), wmBlock = $('#wm-block');
+  if (!reduce) {
+    const t0 = performance.now(), D = 1300;
+    const step = (now) => {
+      const x = Math.min(1, (now - t0) / D);
+      const e = 1 - Math.pow(1 - x, 3);
+      const f = 0.075 + 0.925 * e;
+      const w = wmText.offsetWidth;
+      wmText.style.setProperty('--p', (f * 100).toFixed(2) + '%');
+      wmBlock.style.transform = `translateX(${((f - 1) * w).toFixed(1)}px)`;
+      if (x < 1) requestAnimationFrame(step); else { wmText.style.removeProperty('--p'); wmBlock.style.transform = ''; }
+    };
+    wmText.style.setProperty('--p', '7.5%');
+    requestAnimationFrame(step);
+  }
+
+  /* ---------------- race ---------------- */
+  const panels = $('#race-panels'), rows = $('#race-rows');
+  const MAX_T = 165;
+  RACE.forEach((r) => {
+    const f = el('figure', 'rp' + (r.zen ? ' zen' : ''));
+    f.dataset.time = r.time;
+    f.innerHTML = `
+      <div class="rp-screen">
+        <video muted loop playsinline preload="metadata" data-auto src="${r.src}"></video>
+        <div class="rp-wait"><span class="label">Denoising</span><span class="rp-clock num"><span>0.0</span><small>s</small></span></div>
+        <div class="rp-prog"><i></i></div>
+        <span class="pill rp-ready num">Ready in ${r.t} s</span>
+      </div>
+      <figcaption><b>${r.name}</b><span>${r.sub}</span></figcaption>
+      <div class="rp-mem"><span>Peak GPU memory</span><span class="track"><i style="--v:${(r.gpu / 25).toFixed(3)}"></i></span><b class="num">${r.g} GiB</b></div>`;
+    panels.appendChild(f);
+  });
+  // Rail: bf16 linear layers (the race above) or LongLive 2.0's own 4-bit (W4A4) linear layers.
+  const RAIL = {
+    bf16: {big: '1.53×', cap: 'faster than bf16 attention, with 7 GiB less peak GPU memory', rows: RACE},
+    w4a4: {big: '1.84×', cap: 'faster than LongLive 2.0’s own 4-bit release, with the same W4A4 weights. The clips show the bf16-layer runs.',
+      rows: [{name: 'LongLive 2.0 as shipped', time: 126.38, t: '126.4'}, {name: 'ZenAttention', time: 68.77, t: '68.8', zen: true}]},
+  };
+  let railMode = 'bf16';
+  function setRail(mode) {
+    railMode = mode;
+    const R = RAIL[mode];
+    $('#rail-big').textContent = R.big;
+    $('#rail-cap').textContent = R.cap;
+    $$('#rail-mode button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    rows.innerHTML = '';
+    R.rows.forEach((r) => {
+      const row = el('div', 'rr anim' + (r.zen ? ' zen' : ''));
+      row.dataset.time = r.time;
+      row.dataset.final = r.t + ' s';
+      row.style.setProperty('--w', '0');
+      row.innerHTML = `<span class="rr-name">${r.name}</span><span class="rr-val num">${r.t} s</span><span class="track"><i></i></span>`;
+      rows.appendChild(row);
+      requestAnimationFrame(() => requestAnimationFrame(() => row.style.setProperty('--w', (r.time / MAX_T).toFixed(3))));
+      setTimeout(() => row.classList.remove('anim'), 1000);
+    });
+  }
+  setRail('bf16');
+  $('#rail-mode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !racing) setRail(b.dataset.mode); });
+  const go = $('#race-go');
+  let racing = false, raced = false;
+  function runRace() {
+    if (racing) return;
+    if (railMode !== 'bf16') setRail('bf16');
+    $$('.rr', rows).forEach((r) => r.classList.remove('anim'));
+    racing = true; raced = true; go.disabled = true; go.textContent = 'Generating…';
+    const fs = $$('.rp', panels), rs = $$('.rr', rows);
+    fs.forEach((f) => { f.classList.add('waiting'); f.style.setProperty('--prog', 0); const v = $('video', f); v.pause(); v.currentTime = 0; });
+    const t0 = performance.now();
+    const sim = (e) => (e < 1.4 ? 100 * (((x) => x * x * (3 - 2 * x))(e / 1.4)) : 100 + (e - 1.4) * 20);
+    const frame = (now) => {
+      const T = reduce ? MAX_T : sim((now - t0) / 1000);
+      fs.forEach((f) => {
+        const tt = +f.dataset.time;
+        if (T < tt) { $('.rp-clock span', f).textContent = T.toFixed(1); f.style.setProperty('--prog', (T / tt).toFixed(4)); }
+        else if (f.classList.contains('waiting')) { f.classList.remove('waiting'); const v = $('video', f); v.currentTime = 0; v.play().catch(() => {}); }
+      });
+      rs.forEach((r) => {
+        const tt = +r.dataset.time, x = Math.min(T, tt);
+        r.style.setProperty('--w', (x / MAX_T).toFixed(4));
+        $('.rr-val', r).textContent = T >= tt ? r.dataset.final : x.toFixed(1) + ' s';
+      });
+      if (T < MAX_T) requestAnimationFrame(frame);
+      else { racing = false; go.disabled = false; go.textContent = 'Generate again'; }
+    };
+    requestAnimationFrame(frame);
+  }
+  go.addEventListener('click', runRace);
+  // Run once on its own when the race is on screen.
+  const raceIO = new IntersectionObserver((es) => {
+    es.forEach((e) => { if (e.isIntersecting && !raced && !reduce) { setTimeout(runRace, 700); raceIO.disconnect(); } });
+  }, {threshold: 0.45});
+  raceIO.observe(panels);
+
+  /* ---------------- synced video groups: pause, scrub, film-style time pill ---------------- */
+  // Each clip fast-forwards for its first 2 s (ff× up to `to` seconds of the video), then plays at 1×.
+  const fmt = (s) => `0:${String(Math.floor(s)).padStart(2, '0')}`;
+  const ICON_PAUSE = '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2.2" y="1.5" width="3.4" height="11" rx="1"/><rect x="8.4" y="1.5" width="3.4" height="11" rx="1"/></svg>';
+  const ICON_PLAY = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.8v10.4c0 .5.5.8.9.5l8.1-5.2a.6.6 0 0 0 0-1L4.4 1.3c-.4-.3-.9 0-.9.5z"/></svg>';
+  const setPlayIcon = (btn, paused) => { btn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE; btn.setAttribute('aria-label', paused ? 'Play' : 'Pause'); };
+  function videoGroup(ctl, cfg) {
+    const btn = $('.play', ctl), tc = $('.tc', ctl), scrub = $('.scrub', ctl), sp = $('.sp', ctl);
+    let vids = [], paused = false, scrubbing = false;
+    const clockOf = (t) => (t < 2 ? t * cfg.ff : cfg.to + (t - 2));
+    const tOf = (c) => (c <= cfg.to ? c / cfg.ff : 2 + (c - cfg.to));
+    const hold = (on) => vids.forEach((v) => {
+      if (on) { v.dataset.held = '1'; v.pause(); } else { delete v.dataset.held; v.play().catch(() => {}); }
+    });
+    const tick = () => {
+      const lead = vids[0];
+      if (lead && lead.readyState > 0) {
+        if (!paused && !scrubbing) vids.slice(1).forEach((v) => { if (Math.abs(v.currentTime - lead.currentTime) > 0.12) v.currentTime = lead.currentTime; });
+        const dur = lead.duration || 4, c = clockOf(lead.currentTime), f = Math.min(1, c / clockOf(dur));
+        tc.textContent = fmt(c) + (cfg.total ? ' / ' + cfg.total : '');
+        if (!scrubbing) scrub.value = Math.round(f * 1000);
+        scrub.style.setProperty('--t', f.toFixed(4));
+        sp.textContent = lead.currentTime < 2 ? `${cfg.ff}× speed` : '1× speed';
+        if (cfg.onFrame) cfg.onFrame();
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    btn.addEventListener('click', () => { paused = !paused; setPlayIcon(btn, paused); hold(paused); });
+    const seek = () => {
+      const lead = vids[0];
+      if (!lead) return;
+      const dur = lead.duration || 4, t = Math.min(dur - 0.04, tOf((scrub.value / 1000) * clockOf(dur)));
+      vids.forEach((v) => { v.currentTime = t; });
+    };
+    const startScrub = () => { if (!scrubbing) { scrubbing = true; vids.forEach((v) => { v.dataset.held = '1'; v.pause(); }); } };
+    const endScrub = () => { if (!scrubbing) return; scrubbing = false; if (!paused) hold(false); };
+    scrub.addEventListener('pointerdown', startScrub);
+    scrub.addEventListener('input', () => { startScrub(); seek(); });
+    scrub.addEventListener('change', endScrub);
+    scrub.addEventListener('pointerup', endScrub);
+    scrub.addEventListener('keyup', endScrub);
+    setPlayIcon(btn, false);
+    return { set(list, next) { vids = list; Object.assign(cfg, next || {}); hold(paused); } };
+  }
+
+  /* ---------------- three models ---------------- */
+  const tabs = $('#model-tabs'), trio = $('#model-trio'), mctx = $('#model-ctx');
+  const modelPlayer = videoGroup($('#model-time'), {ff: 25, to: 50, total: '1:00'});
+  function showModel(i) {
+    const m = MODELS[i];
+    $$('.tab', tabs).forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+    mctx.textContent = m.ctx;
+    trio.innerHTML = '';
+    m.rows.forEach((r, j) => {
+      const zen = j === 2;
+      const key = ['bf16', 'sage2', 'ours'][j];
+      const c = el('div', 'vcard' + (zen ? ' zen' : ''));
+      c.innerHTML = `<video muted loop playsinline preload="auto" data-auto src="media/${m.clip}_${key}.mp4" style="aspect-ratio:${m.ar}"></video>
+        <div class="vc-name"><span>${r[0]}</span>${zen ? `<span class="pill pill-cobalt num">${m.speed} faster</span>` : ''}</div>
+        <div class="vc-metrics"><div><span class="label">Denoising time</span><b class="num">${r[1]}</b></div><div><span class="label">Peak GPU memory</span><b class="num">${r[2]}</b></div></div>`;
+      trio.appendChild(c);
+    });
+    modelPlayer.set($$('video', trio), {ff: m.ff, to: m.to});
+  }
+  MODELS.forEach((m, i) => {
+    const b = el('button', 'tab', m.label);
+    b.type = 'button'; b.setAttribute('role', 'tab');
+    b.addEventListener('click', () => showModel(i));
+    tabs.appendChild(b);
+  });
+  showModel(0);
+
+  /* ---------------- eight models ---------------- */
+  const sb = $('#speed-bars');
+  const SMAX = 1.6;
+  const sdet = $('#speed-detail'), SDEF = sdet.textContent;
+  SPEEDUP8.forEach(([n, a, b], i) => {
+    const v = a / b;
+    const r = el('div', 'hb grow');
+    r.tabIndex = 0;
+    r.innerHTML = `<span class="nm">${n}</span><span class="track"><i style="--v:${(v / SMAX).toFixed(4)};--d:${i}"></i></span><span class="val num">${v.toFixed(2)}×</span>`;
+    const on = () => {
+      sb.classList.add('hovering');
+      $$('.hb', sb).forEach((h) => h.classList.toggle('on', h === r));
+      sdet.innerHTML = `<b>${n}</b> · self-attention per rollout: SageAttention2++ ${a} s → <span class="c">ZenAttention ${b} s</span>`;
+    };
+    const off = () => { sb.classList.remove('hovering'); r.classList.remove('on'); sdet.textContent = SDEF; };
+    r.addEventListener('pointerenter', on);
+    r.addEventListener('pointerleave', off);
+    r.addEventListener('focus', on);
+    r.addEventListener('blur', off);
+    sb.appendChild(r);
+  });
+  // Dashed 8-bit baseline at 1.0×, drawn over the track column.
+  requestAnimationFrame(() => {
+    const track = $('.track', sb);
+    if (!track) return;
+    const place = () => {
+      const tb = track.getBoundingClientRect(), wb = sb.getBoundingClientRect();
+      let line = $('.base-line', sb);
+      if (!line) { line = el('span', 'base-line'); sb.appendChild(line); }
+      const x = tb.left - wb.left + tb.width / SMAX;
+      line.style.left = x + 'px';
+      const lab = $('#base-note-label');
+      lab.textContent = '8-bit = 1.0×';
+      lab.style.left = (tb.width / SMAX - 6) + 'px';
+    };
+    place();
+    addEventListener('resize', place);
+    document.fonts && document.fonts.ready.then(place);
+  });
+  const mb = $('#mem-bars');
+  MEM_PEAK.forEach(([n, a, z], i) => {
+    const g = el('div', 'mem-group');
+    g.innerHTML = `<div class="nm">${n}</div>
+      <div class="mb grow"><span class="track"><i style="--v:${(a / 25).toFixed(4)};--d:${i * 2}"></i></span><span class="val num">${a.toFixed(1)} GiB</span></div>
+      <div class="mb zen grow"><span class="track"><i style="--v:${(z / 25).toFixed(4)};--d:${i * 2 + 1}"></i></span><span class="val num">${z.toFixed(1)} GiB</span></div>`;
+    mb.appendChild(g);
+  });
+
+  /* ---------------- SageAttention3 blur ---------------- */
+  const btabs = $('#blur-tabs'), brow = $('#blur-row');
+  // Magnifier: one lens per video, always at the same spot, so the three can be compared detail by detail.
+  const lens = {pos: null, on: false, pinned: false};
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  function drawLens() {
+    if (!lens.on || !lens.pos) return;
+    $$('.bv', brow).forEach((bv) => {
+      const v = $('video', bv), c = $('.lens', bv);
+      const W = bv.clientWidth, H = bv.clientHeight, D = c.offsetWidth;
+      c.style.left = lens.pos.u * W + 'px';
+      c.style.top = lens.pos.v * H + 'px';
+      const px = Math.round(D * dpr);
+      if (c.width !== px) { c.width = px; c.height = px; }
+      const vw = v.videoWidth, vh = v.videoHeight;
+      if (!vw || !W || v.readyState < 2) return;
+      const Z = 3, sw = (D / Z) * (vw / W), sh = (D / Z) * (vh / H);
+      const sx = clamp(lens.pos.u * vw - sw / 2, 0, vw - sw), sy = clamp(lens.pos.v * vh - sh / 2, 0, vh - sh);
+      try { c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, px, px); } catch (_) {}
+    });
+  }
+  const blurPlayer = videoGroup($('#blur-time'), {ff: 10, to: 20, total: '', onFrame: drawLens});
+  function showBlur(i) {
+    const b = BLUR[i];
+    $$('.tab', btabs).forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+    brow.innerHTML = ['bf16', 'sage3', 'ours'].map((k) => {
+      const c = k === 'sage3' ? 'red' : k === 'ours' ? 'zen' : '';
+      return `<div class="bv ${c ? 'bv-' + c : ''}"><video class="${c ? 'v-' + c : ''}" muted loop playsinline preload="auto" data-auto src="media/sf_${b.id}_${k}.mp4"></video><canvas class="lens" aria-hidden="true"></canvas></div>`;
+    }).join('');
+    blurPlayer.set($$('video', brow));
+  }
+  const placeLens = (e) => {
+    const bv = e.target.closest && e.target.closest('.bv');
+    if (!bv) return false;
+    const r = bv.getBoundingClientRect();
+    lens.pos = {u: clamp((e.clientX - r.left) / r.width, 0, 1), v: clamp((e.clientY - r.top) / r.height, 0, 1)};
+    lens.on = true;
+    brow.classList.add('lensing');
+    drawLens();
+    return true;
+  };
+  const closeLens = () => { lens.on = false; lens.pinned = false; brow.classList.remove('lensing'); };
+  brow.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') placeLens(e); });
+  brow.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && !lens.pinned) closeLens(); });
+  brow.addEventListener('click', (e) => { if (placeLens(e)) lens.pinned = true; });
+  document.addEventListener('pointerdown', (e) => { if (lens.pinned && !brow.contains(e.target)) closeLens(); });
+  BLUR.forEach((b, i) => {
+    const t = el('button', 'tab', b.label);
+    t.type = 'button'; t.setAttribute('role', 'tab');
+    t.addEventListener('click', () => showBlur(i));
+    btabs.appendChild(t);
+  });
+  showBlur(0);
+
+  /* ---------------- VBench ---------------- */
+  $('#vb-table').innerHTML =
+    `<thead><tr><th></th>${VBL_DIMS.map((d) => `<th>${d}</th>`).join('')}</tr></thead><tbody>` +
+    VBL_ROWS.map(([n, v, z]) => `<tr class="${z ? 'zen' : ''}"><td>${n}</td>${v.map((x) => `<td>${x.toFixed(x >= 90 ? 2 : 1)}</td>`).join('')}</tr>`).join('') +
+    '</tbody>';
+  $('#vb-dots').innerHTML = VB_DOTS.map(([n, bad, cls]) =>
+    `<div class="dots-row ${cls}"><div class="nm"><span>${n}</span><b class="num">${bad} / 21</b></div>
+     <div class="dots ${cls === 'zen' ? 'zen' : ''}">${Array.from({length: 21}, (_, i) => `<i class="${i < bad ? 'bad' : ''}"></i>`).join('')}</div></div>`).join('');
+
+  /* ---------------- why: arcs from the current chunk to every cached frame ---------------- */
+  (() => {
+    const svg = $('#why-svg');
+    const NS = 'http://www.w3.org/2000/svg';
+    const W = 118, H = 65, Y = 205, X0 = 0, GAP = 132;
+    const cur = {x: 990, y: 40, w: 210, h: 116};
+    let s = '<defs><clipPath id="rc"><rect width="100%" height="100%" rx="10"/></clipPath></defs>';
+    for (let i = 0; i < 7; i++) {
+      const x = X0 + i * GAP, cx = x + W / 2;
+      const sx = cur.x + 30 + i * 8, sy = cur.y;
+      const mx = (cx + sx) / 2, my = -60 + i * 10;
+      s += `<path class="arc" d="M ${sx} ${sy} Q ${mx} ${my} ${cx} ${Y - 6}" style="animation-delay:${-i * 0.2}s"/>`;
+    }
+    for (let i = 0; i < 7; i++) {
+      const x = X0 + i * GAP;
+      s += `<image href="media/hero_${i}.jpg" x="${x}" y="${Y}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" style="clip-path: inset(0 round 8px)"/>`;
+    }
+    s += `<rect x="${cur.x - 4}" y="${cur.y - 4}" width="${cur.w + 8}" height="${cur.h + 8}" rx="14" fill="none" stroke="var(--cobalt)" stroke-width="4"/>`;
+    s += `<image href="media/hero_7.jpg" x="${cur.x}" y="${cur.y}" width="${cur.w}" height="${cur.h}" preserveAspectRatio="xMidYMid slice" style="clip-path: inset(0 round 10px)"/>`;
+    svg.innerHTML = s;
+  })();
+
+  /* ---------------- approaches table ---------------- */
+  $('#how-table').innerHTML =
+    `<thead><tr><th>Method</th><th>Stored KV cache</th><th>Before every call</th><th>Attention runs in</th><th>Self-attention, 64 s video</th></tr></thead><tbody>` +
+    HOW.map((r) => {
+      const blocks = r.q === 'bf16'
+        ? `<span class="blocks">${'<i></i>'.repeat(12)}</span>`
+        : `<span class="blocks q4 ${r.q === 'o4' ? 'o4' : ''}">${'<i></i>'.repeat(12)}</span>`;
+      return `<tr class="${r.zen ? 'zen' : ''}">
+        <td class="m"><b>${r.m}</b><span>${r.s}</span></td>
+        <td><div class="cache">${blocks}<div><b class="num">${r.cache[1]}</b><span>${r.cache[0]}</span></div></div></td>
+        <td><span class="step-pill ${r.before === 'nothing' ? 'none' : ''}">${r.before}</span></td>
+        <td><span class="prec ${r.prec[1]}">${r.prec[0]}</span></td>
+        <td><div class="tcell"><b class="num">${r.t} s</b><span class="track grow"><i style="--v:${(r.t / 90).toFixed(4)}"></i></span><span class="rank"></span></div></td>
+      </tr>`;
+    }).join('') + '</tbody>';
+
+  /* ---------------- cache window ---------------- */
+  /* ---------------- approaches table: run the 64 s video at measured speed ---------------- */
+  (() => {
+    const btn = $('#how-run'), trs = $$('#how-table tbody tr');
+    btn.addEventListener('click', () => {
+      btn.disabled = true;
+      let rank = 0;
+      trs.forEach((tr) => {
+        tr.classList.remove('finished');
+        tr.classList.add('running');
+        const i = $('.track i', tr);
+        i.style.transition = 'none';
+        i.style.transform = 'scaleX(0)';
+        $('.rank', tr).textContent = '';
+      });
+      const t0 = performance.now();
+      const frame = (now) => {
+        const e = ((now - t0) / 1000) * 20;
+        let alive = false;
+        trs.forEach((tr, k) => {
+          if (tr.classList.contains('finished')) return;
+          const T = HOW[k].t, p = Math.min(1, e / T);
+          $('.track i', tr).style.transform = `scaleX(${p.toFixed(4)})`;
+          $('.tcell b', tr).textContent = (p * T).toFixed(1) + ' s';
+          if (p >= 1) {
+            tr.classList.remove('running');
+            tr.classList.add('finished');
+            $('.rank', tr).textContent = ++rank;
+            $('.tcell b', tr).textContent = T + ' s';
+          } else alive = true;
+        });
+        if (alive) requestAnimationFrame(frame);
+        else {
+          btn.disabled = false;
+          btn.textContent = 'Run again';
+          trs.forEach((tr) => { const i = $('.track i', tr); i.style.transform = ''; i.style.transition = ''; });
+        }
+      };
+      requestAnimationFrame(frame);
+    });
+  })();
+
+  /* ---------------- cache window: each chunk is written once, the window slides by an index ---------------- */
+  (() => {
+    const win = $('#window'), status = $('#ring-status'), next = $('#ring-next'), auto = $('#ring-auto');
+    let first = 1, chunk = 7, busy = false, autoOn = !reduce, visible = false, timer = 0;
+    const cls = (i) => (i < 17 ? '' : i === 17 ? 'n' : 'c');
+    win.innerHTML = Array.from({length: 21}, (_, i) => `<i class="${cls(i)}" data-f="${first + i}"></i>`).join('');
+    const say = (html) => { status.innerHTML = html; };
+    say(`Chunk ${chunk} (frames ${first + 18}–${first + 20}) is being denoised against frames ${first}–${first + 17} in the cache.`);
+    function step() {
+      if (busy) return;
+      busy = true;
+      const cells = $$('i', win);
+      const a = first + 18, b = first + 20, done = chunk;
+      cells[17].className = '';
+      cells[18].className = 'flash';
+      cells[19].className = 'flash';
+      cells[20].className = 'n flash';
+      say(`Chunk ${done} finished: frames ${a}–${b} <b>written once</b> as 4-bit records. Frame ${b} is also kept at 8 bits.`);
+      setTimeout(() => {
+        cells.slice(0, 3).forEach((c) => c.classList.add('gone'));
+        const fresh = [1, 2, 3].map((k) => { const c = el('i', 'c gone'); c.dataset.f = b + k; win.appendChild(c); return c; });
+        requestAnimationFrame(() => requestAnimationFrame(() => fresh.forEach((c) => c.classList.remove('gone'))));
+        first += 3;
+        chunk += 1;
+        say(`Chunk ${done} written once. The window moved by one index to frames ${first}–${first + 17}: <b>0 frames quantised again</b>.`);
+        setTimeout(() => {
+          cells.slice(0, 3).forEach((c) => c.remove());
+          $$('i', win).forEach((c) => c.classList.remove('flash'));
+          busy = false;
+        }, 650);
+      }, 750);
+    }
+    const loop = () => {
+      clearTimeout(timer);
+      if (autoOn && visible) timer = setTimeout(() => { step(); loop(); }, 2800);
+    };
+    setPlayIcon(auto, !autoOn);
+    auto.addEventListener('click', () => { autoOn = !autoOn; setPlayIcon(auto, !autoOn); loop(); });
+    next.addEventListener('click', () => { step(); loop(); });
+    new IntersectionObserver((es) => { visible = es[0].isIntersecting; loop(); }, {threshold: 0.4}).observe(win);
+  })();
+
+  /* ---------------- compounding chart ---------------- */
+  const compDraw = [];
+  (() => {
+    const svg = $('#comp-svg');
+    const L = 64, R = 590, T = 30, B = 330, YMIN = -32;
+    const x = (i) => L + (i / 13) * (R - L);
+    const y = (v) => T + (Math.max(YMIN, Math.min(2, v)) / YMIN) * (B - T);
+    const pts = (a) => a.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    let s = `<rect x="${L - 14}" y="${T - 16}" width="${R - L + 28}" height="${B - T + 32}" rx="14" fill="var(--canvas)" opacity=".55"/>`;
+    [0, -10, -20, -30].forEach((g) => {
+      s += `<line class="${g === 0 ? 'axis0' : 'grid'}" x1="${L - 14}" x2="${R + 14}" y1="${y(g)}" y2="${y(g)}" style="stroke:${g === 0 ? 'var(--hair-strong)' : 'var(--hair)'}"/>`;
+      s += `<text x="${L - 22}" y="${y(g) + 5}" text-anchor="end">${g === 0 ? '0%' : g + '%'}</text>`;
+    });
+    [[0, 'chunk 1'], [6, '7'], [13, '14']].forEach(([i, t]) => { s += `<text x="${x(i)}" y="${B + 36}" text-anchor="middle">${t}</text>`; });
+    const SERIES = [
+      {k: 'free', a: COMP_SA3_FREE, name: 'SageAttention3, through the cache', cls: 'l-sa3 draw', col: 'var(--critical)'},
+      {k: 'one', a: COMP_SA3_ONESTEP, name: 'SageAttention3, one step', cls: 'l-one', col: 'var(--stone)'},
+      {k: 'zen', a: COMP_ZEN_FREE, name: 'ZenAttention, through the cache', cls: 'l-zen draw', col: 'var(--cobalt)'},
+    ];
+    SERIES.forEach((se) => { s += `<polyline class="ln ${se.cls}" data-s="${se.k}" points="${pts(se.a)}"/>`; });
+    const e = (a) => [x(13), y(a[13])];
+    const [sx, sy] = e(COMP_SA3_FREE), [ox, oy] = e(COMP_SA3_ONESTEP), [zx, zy] = e(COMP_ZEN_FREE);
+    s += `<circle class="dot-sa3" data-s="free" cx="${sx}" cy="${sy}" r="6"/><circle class="dot-zen" data-s="zen" cx="${zx}" cy="${zy}" r="6"/>`;
+    s += `<text class="t-zen" data-s="zen" x="${zx + 16}" y="${zy + 5}">ZenAttention</text>`;
+    s += `<g data-s="one"><text class="t-one" x="${ox + 16}" y="${oy - 4}">one step</text><text class="t-one" x="${ox + 16}" y="${oy + 16}">−9%</text></g>`;
+    s += `<g data-s="free"><text class="t-sa3" x="${sx + 16}" y="${sy - 8}">through the cache</text><text class="t-sa3" x="${sx + 16}" y="${sy + 13}">−30%</text></g>`;
+    s += `<g class="hov" opacity="0"><line class="cross" x1="0" x2="0" y1="${T - 16}" y2="${B + 16}"/>` +
+      SERIES.map((se) => `<circle data-s="${se.k}" r="5.5" fill="var(--canvas)" stroke="${se.col}" stroke-width="3"/>`).join('') + '</g>';
+    s += `<rect class="hit" x="${L - 14}" y="${T - 16}" width="${R - L + 28}" height="${B - T + 32}" fill="transparent"/>`;
+    svg.innerHTML = s;
+    // Hover or tap: values of every series at that chunk. Legend buttons hide or show a series.
+    const card = svg.closest('.chart'), tip = $('#comp-tip'), lg = $('#comp-lg'), hov = $('.hov', svg), cross = $('.cross', svg);
+    const shown = {free: true, one: true, zen: true};
+    const pct = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
+    const show = (ev) => {
+      const pt = svg.createSVGPoint();
+      pt.x = ev.clientX; pt.y = ev.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const i = Math.max(0, Math.min(13, Math.round(((p.x - L) / (R - L)) * 13)));
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i));
+      SERIES.forEach((se) => { const c = $(`circle[data-s="${se.k}"]`, hov); c.setAttribute('cx', x(i)); c.setAttribute('cy', y(se.a[i])); });
+      hov.setAttribute('opacity', '1');
+      tip.innerHTML = `<b>Chunk ${i + 1}</b>` + SERIES.filter((se) => shown[se.k]).map((se) => `<span class="tip-${se.k}">${se.name}: ${pct(se.a[i])}</span>`).join('<br>');
+      tip.classList.add('on');
+      const cr = card.getBoundingClientRect();
+      let lx = ev.clientX - cr.left + 16;
+      if (lx + tip.offsetWidth > cr.width - 8) lx = ev.clientX - cr.left - tip.offsetWidth - 16;
+      tip.style.left = Math.max(8, lx) + 'px';
+      tip.style.top = Math.max(8, ev.clientY - cr.top - tip.offsetHeight - 12) + 'px';
+    };
+    const hide = () => { hov.setAttribute('opacity', '0'); tip.classList.remove('on'); };
+    svg.addEventListener('pointermove', show);
+    svg.addEventListener('pointerdown', show);
+    svg.addEventListener('pointerleave', hide);
+    lg.innerHTML = SERIES.map((se) => `<button type="button" aria-pressed="true" data-s="${se.k}"><i style="background:${se.col}"></i>${se.name}</button>`).join('');
+    lg.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      const k = b.dataset.s;
+      shown[k] = !shown[k];
+      b.setAttribute('aria-pressed', String(shown[k]));
+      $$(`[data-s="${k}"]`, svg).forEach((n) => n.classList.toggle('off', !shown[k]));
+    });
+    $$('.draw', svg).forEach((p) => { const len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = 0; compDraw.push([p, len]); });
+  })();
+
+  /* ---------------- 628 TOPS bars ---------------- */
+  $('#tops-bars').innerHTML = TOPS.map(([n, v, k], i) =>
+    `<div class="vbar ${k}"><b class="num">${v}</b><i style="--v:${(v / 628).toFixed(4)};--d:${i}"></i></div>`).join('');
+
+  /* ---------------- reveal: arm only what is below the fold, then play it in ---------------- */
+  const armables = $$('.reveal, .mask, .grow');
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.remove('armed');
+        if (e.target.contains($('#comp-svg'))) compDraw.forEach(([p]) => { p.style.strokeDashoffset = 0; });
+        io.unobserve(e.target);
+      });
+    }, {threshold: 0.18, rootMargin: '0px 0px -6% 0px'});
+    armables.forEach((a) => {
+      if (a.getBoundingClientRect().top > innerHeight * 0.95) {
+        a.classList.add('armed');
+        if (a.contains($('#comp-svg'))) compDraw.forEach(([p, len]) => { p.style.transition = 'none'; p.style.strokeDashoffset = len; p.getBoundingClientRect(); p.style.transition = ''; });
+        io.observe(a);
+      }
+    });
+  }
+
+  /* ---------------- autoplaying clips play only while on screen ---------------- */
+  const vio = new IntersectionObserver((es) => {
+    es.forEach((e) => {
+      const v = e.target;
+      if (v.closest('.waiting') || v.dataset.held) return;
+      if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+    });
+  }, {threshold: 0.05});
+  const watch = () => $$('video[data-auto]').forEach((v) => { if (!v.dataset.watched) { v.dataset.watched = '1'; vio.observe(v); } });
+  watch();
+  new MutationObserver(watch).observe(document.body, {childList: true, subtree: true});
+
+  /* ---------------- step bar follows the reader ---------------- */
+  const sbs = $$('.sb');
+  const sio = new IntersectionObserver((es) => {
+    es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const i = +e.target.dataset.step;
+      sbs.forEach((b, j) => b.classList.toggle('on', i === j));
+      // Scroll only the pill row sideways (narrow screens). Never move the page itself.
+      const bar = $('#stepbar'), pill = sbs[i];
+      if (bar.scrollWidth > bar.clientWidth) {
+        const left = bar.scrollLeft + pill.getBoundingClientRect().left - bar.getBoundingClientRect().left - 16;
+        bar.scrollTo({left: Math.max(0, left), behavior: reduce ? 'auto' : 'smooth'});
+      }
+    });
+  }, {rootMargin: '-35% 0px -60% 0px'});
+  $$('.step').forEach((s) => sio.observe(s));
+
+  /* ---------------- header hairline ---------------- */
+  const top = $('#top'), prog = $('#progress');
+  const navLinks = $$('.nav a[href^="#"]');
+  const marks = navLinks.map((a) => $(a.getAttribute('href')));
+  const onScroll = () => {
+    top.classList.toggle('scrolled', scrollY > 8);
+    const h = document.documentElement.scrollHeight - innerHeight;
+    prog.style.setProperty('--read', h > 0 ? Math.min(1, scrollY / h).toFixed(4) : '0');
+    let cur = -1;
+    marks.forEach((m, i) => { if (m && m.getBoundingClientRect().top < 170) cur = i; });
+    navLinks.forEach((a, i) => a.classList.toggle('on', i === cur));
+  };
+  addEventListener('scroll', onScroll, {passive: true}); onScroll();
+
+  /* ---------------- arrow keys move between tabs ---------------- */
+  $$('[role="tablist"]').forEach((tl) => tl.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const ts = $$('.tab', tl), i = ts.indexOf(document.activeElement);
+    if (i < 0) return;
+    const n = ts[(i + (e.key === 'ArrowRight' ? 1 : -1) + ts.length) % ts.length];
+    n.focus(); n.click(); e.preventDefault();
+  }));
+
+  /* ---------------- copy BibTeX ---------------- */
+  $('#copy-bib').addEventListener('click', (ev) => {
+    const btn = ev.currentTarget, text = $('#bibtex').textContent;
+    const done = (msg) => { btn.textContent = msg; setTimeout(() => (btn.textContent = 'Copy'), 1600); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#bibtex')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected'); };
+    try { navigator.clipboard.writeText(text).then(() => done('Copied'), fallback); } catch (_) { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>
