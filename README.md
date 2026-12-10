@@ -48,7 +48,7 @@ When a chunk finishes denoising, ZenAttention quantizes it once to NVFP4 and wri
 ## Quick start
 
 ```bash
-git clone --depth 1 https://github.com/wrencanfly/ZenAttention.git
+git clone --depth 1 https://github.com/ZenCompute/ZenAttention.git
 cd ZenAttention
 pip install -e . --no-build-isolation --no-deps   # optional: installs `zen_attention` into the active environment
 ```

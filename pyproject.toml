@@ -19,8 +19,8 @@ authors = [
 dependencies = ["torch"]
 
 [project.urls]
-Homepage = "https://github.com/wrencanfly/ZenAttention"
-Repository = "https://github.com/wrencanfly/ZenAttention"
+Homepage = "https://github.com/ZenCompute/ZenAttention"
+Repository = "https://github.com/ZenCompute/ZenAttention"
 
 [tool.setuptools.packages.find]
 include = ["zen_attention*"]
